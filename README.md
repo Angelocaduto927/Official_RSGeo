@@ -17,10 +17,11 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2612.15437"><strong>Paper (arXiv)</strong></a> &nbsp;·&nbsp;
+  <a href="https://angelocaduto927.github.io/Official_RSGeo/"><strong>Project</strong></a> &nbsp;·&nbsp;
   <a href="#overview">Overview</a> &nbsp;·&nbsp;
   <a href="#results">Results</a> &nbsp;·&nbsp;
   <a href="#citation">BibTeX</a><br>
-  Project page coming soon. &nbsp; Code coming soon.
+  Code coming soon.
 </p>
 
 **RSGeo** matches a street panorama to a satellite image without ground-truth training pairs. A synthetic overhead view can preserve the layout of a road while inventing details on a rooftop. RSGeo first learns from the spatial structure that survives synthesis, then uses real imagery to distinguish places with similar layouts.
