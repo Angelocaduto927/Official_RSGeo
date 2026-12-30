@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSGeo | Sketch First, Details Later · AAAI 2027</title>
+<meta name="description" content="Reliability-Guided Self-Supervised Cross-View Geo-Localization. Explore the published examples, architecture and retrieval results of RSGeo at AAAI 2027.">
+<link rel="canonical" href="https://angelocaduto927.github.io/Official_RSGeo/">
+<meta property="og:title" content="RSGeo · Sketch First, Details Later">
+<meta property="og:description" content="Learning to match street panoramas to satellite images without ground-truth training pairs. AAAI 2027.">
+<meta property="og:image" content="https://angelocaduto927.github.io/Official_RSGeo/figures/responses.png">
+<meta name="theme-color" content="#faf9f3">
+<link rel="icon" href="mark.svg">
+<link rel="preload" as="font" href="fonts/newsreader.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="figures/references.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="site.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+</svg>
+<a class="skip" href="#overview">Skip to overview</a>
+<header><div class="wrap bar">
+<a class="logo" href="#top"><img src="mark.svg" alt="" width="35" height="35">RSGeo</a>
+<nav id="nav" aria-label="Sections"><a href="#overview">Overview</a><a href="#reliability">Reliability</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">BibTeX</a></nav>
+<a class="repo" href="https://github.com/Angelocaduto927/Official_RSGeo">GitHub <svg><use href="#up"/></svg></a>
+<button class="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false"><i></i><i></i></button>
+</div></header>
+<main>
+<div class="cover">
+<canvas id="terrain" aria-hidden="true"></canvas>
+<div class="wrap hero">
+<div class="identity">
+<div class="kicker"><span class="venue">AAAI 2027</span><span>Cross-view localization</span></div>
+<h1>Sketch First,<br><em>Details Later</em></h1>
+<p class="subtitle">Reliability-Guided Self-Supervised<br>Cross-View Geo-Localization</p>
+<div class="authors"><span>Hongrui Yin<sup>*</sup></span><span>Hongyang Zhang<sup>*</sup></span><span>Ziyi Wang</span><span>Man On Pun<sup>†</sup></span></div>
+<p class="school">School of Science and Engineering<br>The Chinese University of Hong Kong (Shenzhen)</p>
+<p class="notes"><span><sup>*</sup> Equal contribution</span><span><sup>†</sup> Corresponding author</span></p>
+<div class="actions">
+<a class="primary" href="https://arxiv.org/abs/2612.15437"><svg><use href="#file"/></svg>Paper<svg><use href="#up"/></svg></a>
+<a href="#citation"><b>{ }</b> BibTeX</a>
+<span class="soon"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Code <small>Coming soon</small></span>
+</div></div>
+<figure class="atlas">
+<div class="plates">
+<svg class="engraving" viewBox="0 0 600 560" aria-hidden="true">
+<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85"/></pattern></defs>
+<path fill="url(#dots)" stroke="none" d="M55 47H545V516H55Z"/>
+<g stroke-dasharray="4 5"><path d="M114 147V424M486 147V424M300 151V538M300 200V296"/><ellipse cx="300" cy="420" rx="272" ry="121"/></g>
+<ellipse cx="300" cy="420" rx="255" ry="110"/>
+<path d="M300 292v15m0 220v20M19 420h45m474 0h43M41 57h18m-9-9v18m482-9h18m-9-9v18M42 516h18m-9-9v18m481-9h18m-9-9v18"/>
+</svg>
+<canvas id="stack" width="1200" height="1120" role="img" aria-label="Corresponding panorama, paired synthetic view and ground-truth satellite tile from Figure S3"></canvas>
+<svg class="leaders" viewBox="0 0 600 560" aria-hidden="true">
+<path d="M404 133h58l27-27h100M172 303h-47l-26-26H9M404 440h71l24-24h93"/>
+<g><circle cx="404" cy="133" r="5"/><circle cx="172" cy="303" r="5"/><circle cx="404" cy="440" r="5"/></g></svg>
+<span class="tag t1">Panorama</span><span class="tag t2">Synthetic</span><span class="tag t3">Satellite</span>
+</div>
+<figcaption class="pager"><button aria-label="Previous location"><svg class="back"><use href="#arrow"/></svg></button><span id="location" aria-live="polite"></span><button aria-label="Next location"><svg><use href="#arrow"/></svg></button></figcaption>
+</figure></div></div>
+<div class="sourcebar"><div class="wrap"><a href="#overview"><span>↓</span> Explore the paper</a><a class="refnote" href="#limits">Fig. S3 · Ground truth shown · See retrieval ↓</a></div></div>
+<section id="overview" class="wrap section">
+<div class="label">01 &nbsp; / &nbsp; Overview</div>
+<div class="intro"><div><h2>Same road.<br><em>Different rooftops.</em></h2><a class="finding" href="#results">94.16% Recall@1 on CVUSA <span>↓</span></a></div>
+<div><p>RSGeo learns to match a street panorama to a satellite image without ground-truth training pairs. A synthetic overhead view gives the model a starting point. It can preserve a road junction while inventing the shape of a roof.</p>
+<p>First, RSGeo learns from structures that survive changes in the synthesis. Then it mines pairs of real images to learn the details that distinguish one place from another.</p></div></div>
+<div class="toolbar"><h3>One panorama, three orientations</h3><div class="switch" id="shifts" role="group" aria-label="Panorama orientation"><button aria-pressed="true">Original</button><button>Shift 1</button><button>Shift 2</button></div></div>
+<figure><div class="triptych" role="group" aria-label="Motivating example from Figure 1"><div><canvas width="182" height="182" aria-label="Ground query"></canvas><span>Ground query</span></div><svg><use href="#arrow"/></svg><div><canvas width="182" height="182" aria-label="Synthetic view"></canvas><span>Synthetic view</span></div><svg><use href="#arrow"/></svg><div><canvas width="182" height="182" aria-label="Retrieved satellite image"></canvas><span>Top retrieval</span></div></div>
+<figcaption class="caption"><div aria-live="polite" id="outcome"></div><a href="figures/motivation.png">Fig. 1 <svg><use href="#up"/></svg></a></figcaption></figure>
+</section>
+<div class="dark">
+<section id="reliability" class="wrap section">
+<div class="label">02 &nbsp; / &nbsp; Reliability</div>
+<div class="intro"><h2>Two views,<br><em>two kinds of evidence.</em></h2>
+<p>In the synthetic view, SRG gives more weight to consistent structures. In the panorama, CVAI highlights regions that help distinguish the paired view from a nearby alternative in feature space.</p></div>
+<div class="toolbar"><div class="samples" role="group" aria-label="Select a scene"></div><div class="switch" id="modes" role="group" aria-label="View mode"><button>Images</button><button aria-pressed="true">Compare</button><button>Weights</button></div></div>
+<figure>
+<div class="pair">
+<div><div class="image-label">Panorama <span>CVAI</span></div><div class="reveal"><canvas width="226" height="112"></canvas><canvas width="226" height="112"></canvas><i></i><input type="range" min="0" max="100" value="48" aria-label="Panorama image share"></div></div>
+<div><div class="image-label">Synthetic view <span>SRG</span></div><div class="reveal"><canvas width="112" height="112"></canvas><canvas width="112" height="112"></canvas><i></i><input type="range" min="0" max="100" value="48" aria-label="Synthetic image share"></div></div>
+</div>
+<figcaption class="caption"><div><strong id="scene" aria-live="polite"></strong> <span id="observation"></span></div><span class="scale">Lower <i></i> Higher</span></figcaption>
+</figure>
+<div class="source"><a href="figures/responses.png">Fig. S1 <svg><use href="#up"/></svg></a> Drag either divider to compare the images with their training weights. All views are static crops from the paper.</div>
+</section></div>
+<section id="method" class="wrap section">
+<div class="label">03 &nbsp; / &nbsp; Method</div>
+<h2>From structure <em>to detail.</em></h2>
+<div class="modules" role="group" aria-label="Explore architecture"><button aria-pressed="true">Full pipeline</button><button>SRG</button><button>CVAI</button><button>Pair mining</button></div>
+<div id="explanation" aria-live="polite"></div>
+<figure><button id="zoom" aria-label="Enlarge full method figure"><img src="figures/method.png" alt="RSGeo architecture showing structure-centric training, the SRG pretraining branch, and progressive discriminant learning" width="2293" height="1421"><span>＋</span></button>
+<figcaption class="caption"><span>Fig. 2 &nbsp;·&nbsp; Select a module to highlight its role in training.</span><a href="figures/method.png">Full resolution <svg><use href="#up"/></svg></a></figcaption></figure>
+<div class="deployment"><h3>At inference</h3><p>DINOv3 and SuperVLAD encode each view independently. Satellite descriptors can be indexed in advance. A query panorama retrieves its closest matches by cosine similarity. Synthesis, spatial weighting and pair mining are used only during training.</p></div>
+</section>
+<div class="tint"><section id="results" class="wrap section">
+<div class="label">04 &nbsp; / &nbsp; Results</div>
+<div class="toolbar"><h2>Retrieval <em>results.</em></h2>
+<div class="switch" id="regime" role="group" aria-label="Evaluation protocol"><button aria-pressed="true">In-domain</button><button>Cross-dataset</button></div></div>
+<div id="benchmarks" role="group" aria-label="Benchmark"></div>
+<div id="scores" aria-live="polite"></div>
+<p class="source">Selected results from the <a href="https://arxiv.org/pdf/2612.15437">paper <svg><use href="#up"/></svg></a>. These are static measurements. Underlines mark the highest recall (%) among the rows shown. GT is the share of ground-truth training pairs.</p>
+<details id="limits"><summary>When the nearest match is a different tile</summary>
+<p>The opening illustration shows the paired views from Figure S3. The top retrieval and the reference tile overlap closely. The correct reference ranks second in every example. Browse the examples to compare their centers.</p>
+<div class="failure" role="group" aria-label="The first-ranked satellite image compared with the paired reference"><div><canvas width="226" height="112"></canvas>Panorama</div><div><canvas width="112" height="112"></canvas>Top 1</div><div><canvas width="112" height="112"></canvas>Ground truth</div></div>
+<div class="caption"><span id="distance" aria-live="polite"></span><button id="nextCase">Next case <svg><use href="#arrow"/></svg></button><a href="figures/references.png">Fig. S3 <svg><use href="#up"/></svg></a></div></details>
+</section></div>
+<section id="citation" class="wrap section">
+<div class="label">05 &nbsp; / &nbsp; Citation</div>
+<div class="toolbar"><h2>Cite <em>RSGeo.</em></h2><button id="copyBtn" class="primary"><svg><use href="#copy"/></svg><span aria-live="polite">Copy BibTeX</span></button></div>
+<pre><code id="bib">@misc{yin2026sketch,
+  title         = {Sketch First, Details Later: Reliability-Guided Self-Supervised Cross-View Geo-Localization},
+  author        = {Hongrui Yin and Hongyang Zhang and Ziyi Wang and Man On Pun},
+  year          = {2026},
+  eprint        = {2612.15437},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.15437}
+}</code></pre>
+</section>
+</main>
+<footer class="wrap"><a class="logo" href="#top"><img src="mark.svg" alt="" width="30" height="30">RSGeo</a><span>CUHK-Shenzhen &nbsp; / &nbsp; AAAI 2027</span><a href="#top">Back to top ↑</a></footer>
+<dialog aria-label="Full architecture"><form method="dialog"><button aria-label="Close figure">×</button></form><div><img src="figures/method.png" alt="Full RSGeo architecture"></div></dialog>
+</body></html>
