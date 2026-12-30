@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 128" width="1000" height="128">
+<title>Sketch First, Details Later: Reliability-Guided Self-Supervised Cross-View Geo-Localization</title>
+<rect width="1000" height="128" rx="16" fill="#1e1c30"/>
+<g fill="none" stroke="#c3afff" stroke-width="2" opacity=".42">
+<path d="M42 47H218M782 47H958" stroke-dasharray="3 6"/>
+<circle cx="218" cy="47" r="6"/><circle cx="782" cy="47" r="6"/>
+<path d="M205 47h26M218 34v26M769 47h26M782 34v26"/>
+</g>
+<g text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700">
+<text x="500" y="59" font-size="37" fill="#c3afff">Sketch First, <tspan fill="#82dcd6">Details Later:</tspan></text>
+<text x="500" y="101" font-size="28" fill="#f4f2ff" textLength="842" lengthAdjust="spacingAndGlyphs">Reliability-Guided Self-Supervised Cross-View Geo-Localization</text>
+</g></svg>

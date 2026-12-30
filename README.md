@@ -1,4 +1,7 @@
-<h1 align="center">Sketch First, Details Later:<br>Reliability-Guided Self-Supervised Cross-View Geo-Localization</h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner_dark.svg">
+  <img src="assets/banner_light.svg" width="100%" alt="Sketch First, Details Later: Reliability-Guided Self-Supervised Cross-View Geo-Localization">
+</picture>
 
 <p align="center"><strong>RSGeo &nbsp;·&nbsp; AAAI-27</strong></p>
 
