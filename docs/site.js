@@ -15,7 +15,6 @@ function panels(id, rows) {
   el.replaceChildren(...rows.map(([name,caption])=>{
     const box=document.createElement('div'),img=new Image(),text=document.createElement('span');
     img.alt=caption;
-    enableZoom(img);
     img.loading='lazy';
     img.src=media(name);
     text.textContent=caption;
@@ -26,15 +25,51 @@ function panels(id, rows) {
 function group(prefix, labels) {
   return Object.entries(labels).map(([key,value])=>[prefix+'-'+key,value]);
 }
+// Figure 1a. Rectangles in a 1000-unit square, relative to each original synthetic panel.
+// The first rectangle in each row is the road, rotated 21 degrees about its center.
+const boxes=[[[48.81, 325.7, 791.29, 208.39], [1.23, 623.51, 339.65, 374.93], [580.85, 722.78, 416.77, 279.35], [580.85, 3.69, 416.77, 308.89]],
+  [[32.82, 297.4, 791.29, 234.64], [0.41, 623.1, 339.65, 374.93], [582.9, 722.78, 416.77, 279.35], [582.9, 4.1, 416.77, 260.89]],
+  [[16.82, 312.17, 791.29, 229.31], [6.15, 623.1, 339.65, 374.93], [583.31, 722.78, 416.77, 279.35], [583.31, 4.1, 416.77, 308.89]]];
+function annotate(panel,i){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 1000 1000');
+  svg.setAttribute('aria-hidden','true');
+  boxes[i].forEach(([x,y,width,height],n)=>{
+    const rect=document.createElementNS(svg.namespaceURI,'rect');
+    for(const [key,value] of Object.entries({x,y,width,height}))rect.setAttribute(key,value);
+    if(n===0)rect.setAttribute('transform','rotate(21 '+(x+width/2)+' '+(y+height/2)+')');
+    svg.append(rect);
+  });
+  panel.append(svg);
+}
+$('#regions').onchange=e=>$('#shift').classList.toggle('annotated',e.target.checked);
+const orientations=['Original','Shift 1','Shift 2'];
+const shifts=orientations.map((label,i)=>{
+  const row=document.createElement('div');
+  row.className='trio';
+  row.id='angle'+i;
+  row.setAttribute('role','group');
+  row.setAttribute('aria-label',label);
+  $('#shift').append(row);
+  panels('#'+row.id,group('shift-'+(i+1),{ground:'Ground panorama',synthetic:'Synthetic view',retrieval:'Top satellite retrieval'}));
+  row.querySelectorAll('img').forEach(img=>{
+    img.parentElement.dataset.label=label;
+    img.alt=label+' · '+img.alt;
+    img.loading=i?'lazy':'eager';
+  });
+  annotate(row.children[1],i);
+  return row;
+});
 tabs('#shifts',i=>{
-  panels('#shift',group('shift-'+(i+1),{ground:'Ground panorama',synthetic:'Synthetic view',retrieval:'Top retrieval'}));
-  $('#outcome').textContent=[
-    'Figure 1a. The original orientation retrieves the correct satellite tile.',
-    'Figure 1a. The first shift retrieves a different junction.',
-    'Figure 1a. The second shift retrieves a tile with a large white building.'
+  shifts.forEach((row,n)=>row.hidden=i!==3&&i!==n);
+  $('#shift').classList.toggle('compare',i===3);
+  $('#outcome').textContent='Figure 1a. '+[
+    'The original panorama retrieves the correct tile.',
+    'The first shift retrieves a different junction.',
+    'The second shift retrieves a tile with a large white building.',
+    'The junction stays recognizable, but the rooftops and top matches change.'
   ][i];
 });
-panels('#variants',['Original','Shift 1','Shift 2'].map((x,i)=>['shift-'+(i+1)+'-synthetic',x]));
 
 let moduleIndex=0;
 const areas=[[0,0,1,1],[.79,0,.21,.56],[.19,.04,.48,.50],[0,.575,1,.425]];
@@ -53,9 +88,15 @@ tabs('#modules',i=>{
 panels('#maps',[1,2].flatMap(i=>group('map-'+i,{srg:'SRG response '+i,cvai:'CVAI response '+i})));
 
 const domains=['CVUSA','CVACT Val','CVACT Test'];
+const rsgeo=$('#mainTable .ours');
+$('.highlights').innerHTML=domains.map((name,i)=>
+  '<a href="#results"><strong>'+rsgeo.cells[2+i*4].textContent+'%</strong><span>'+name+' · R@1</span></a>').join('');
 tabs('#domains',i=>$('#mainTable').dataset.split=i);
 tabs('#metrics',metric=>{
   const rows=all('#mainTable tbody tr').slice(-3);
+  all('#mainTable tr').forEach(row=>[...row.cells].forEach((cell,i)=>{
+    cell.classList.toggle('selected',row.cells.length===14 && i>=2 && (i-2)%4===metric);
+  }));
   $('#bars').innerHTML=domains.map((name,i)=>'<div><b>'+name+'</b>'+rows.map(row=>{
     const value=row.cells[2+4*i+metric].textContent;
     return '<div class="score"><span>'+row.cells[0].textContent+'</span><span>'+value+'%</span></div><div class="track"><div style="width:'+value+'%"></div></div>';
@@ -87,13 +128,22 @@ function enableZoom(img){
 }
 all('main img:not([tabindex])').forEach(enableZoom);
 document.addEventListener('click',e=>{
-  const img=e.target.closest('main img');
+  const img=e.target.closest('main img[role=button]');
   if(img)inspect(img);
   if(!e.target.closest('#menu'))menu(false);
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape')menu(false);
-  if(e.target.matches('main img')&&['Enter',' '].includes(e.key)){e.preventDefault();inspect(e.target)}
+  if(e.key==='Escape' && $('nav').classList.contains('open')){menu(false);$('#menu').focus()}
+  if(e.target.matches('.tabs button') && ['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+    e.preventDefault();
+    const list=[...e.target.parentElement.children],n=list.length;
+    const next=e.key==='Home'?0:e.key==='End'?n-1:(list.indexOf(e.target)+(e.key==='ArrowLeft'?-1:1)+n)%n;
+    list[next].focus();list[next].click();
+  }
+  if(e.target.matches('main img[role=button]')&&['Enter',' '].includes(e.key)){e.preventDefault();inspect(e.target)}
+});
+addEventListener('resize',()=>{
+  if(dialog.open)zoom($('#native').getAttribute('aria-pressed')==='true');
 });
 $('#fit').onclick=()=>zoom(false);
 $('#native').onclick=()=>zoom(true);
@@ -103,7 +153,11 @@ function menu(open){$('nav').classList.toggle('open',open);$('#menu').setAttribu
 $('#menu').onclick=()=>menu(!$('nav').classList.contains('open'));
 function current(){
   const n=scrollY+innerHeight>=document.documentElement.scrollHeight-5?all('main section').length-1:all('main section').findLastIndex(s=>s.getBoundingClientRect().top<innerHeight*.3);
-  all('nav a').forEach((a,i)=>a.classList.toggle('active',i===n));
+  all('nav a').forEach((a,i)=>{
+    a.classList.toggle('active',i===n);
+    if(i===n)a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  });
 }
 addEventListener('scroll',current,{passive:true});current();
 let timer;
