@@ -4,115 +4,170 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RSGeo | Sketch First, Details Later · AAAI 2027</title>
-<meta name="description" content="Reliability-Guided Self-Supervised Cross-View Geo-Localization. Explore the published examples, architecture and retrieval results of RSGeo at AAAI 2027.">
+<meta name="description" content="Reliability-Guided Self-Supervised Cross-View Geo-Localization. Explore RSGeo's two training stages, published examples and full benchmark results.">
 <link rel="canonical" href="https://angelocaduto927.github.io/Official_RSGeo/">
-<meta property="og:title" content="RSGeo · Sketch First, Details Later">
-<meta property="og:description" content="Learning to match street panoramas to satellite images without ground-truth training pairs. AAAI 2027.">
-<meta property="og:image" content="https://angelocaduto927.github.io/Official_RSGeo/figures/responses.png">
-<meta name="theme-color" content="#faf9f3">
+<meta property="og:title" content="RSGeo | Sketch First, Details Later">
+<meta property="og:image" content="https://angelocaduto927.github.io/Official_RSGeo/figures/method.png">
 <link rel="icon" href="mark.svg">
-<link rel="preload" as="font" href="fonts/newsreader.woff2" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="figures/references.png">
-<link rel="stylesheet" href="style.css">
-<script defer src="site.js?v=2"></script>
+<link rel="preload" as="font" href="fonts/dm-sans.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="site.js?v=3"></script>
 </head>
 <body id="top">
-<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
-<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-<symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></symbol>
-<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
-</svg>
-<a class="skip" href="#overview">Skip to overview</a>
-<header><div class="wrap bar">
-<a class="logo" href="#top"><img src="mark.svg" alt="" width="35" height="35">RSGeo</a>
-<nav id="nav" aria-label="Sections"><a href="#overview">Overview</a><a href="#reliability">Reliability</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">BibTeX</a></nav>
-<a class="repo" href="https://github.com/Angelocaduto927/Official_RSGeo">GitHub <svg><use href="#up"/></svg></a>
-<button class="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false"><i></i><i></i></button>
+<a href="#overview" class="skip">Skip to overview</a>
+<header><div class="bar">
+<a class="brand" href="#top"><img src="mark.svg" width="30" height="30" alt="">RSGeo</a>
+<nav id="nav" aria-label="Project sections"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#visuals">Visualizations</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#failures">Failure cases</a><a href="#citation">BibTeX</a></nav>
+<a class="paper" href="https://arxiv.org/abs/2612.15437">Paper ↗</a>
+<button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Navigation">☰</button>
 </div></header>
 <main>
-<div class="cover">
-<canvas id="terrain" aria-hidden="true"></canvas>
-<div class="wrap hero">
-<div class="identity">
-<div class="kicker"><span class="venue">AAAI 2027</span><span>Cross-view localization</span></div>
-<h1>Sketch First,<br><em>Details Later</em></h1>
-<p class="subtitle">Reliability-Guided Self-Supervised<br>Cross-View Geo-Localization</p>
+<div class="hero">
+<div class="venue">AAAI 2027</div>
+<h1><span>Sketch First, Details Later:</span> <span>Reliability-Guided</span> <span>Self-Supervised Cross-View</span> <span>Geo-Localization</span></h1>
 <div class="authors"><span>Hongrui Yin<sup>*</sup></span><span>Hongyang Zhang<sup>*</sup></span><span>Ziyi Wang</span><span>Man On Pun<sup>†</sup></span></div>
-<p class="school">School of Science and Engineering<br>The Chinese University of Hong Kong (Shenzhen)</p>
-<p class="notes"><span><sup>*</sup> Equal contribution</span><span><sup>†</sup> Corresponding author</span></p>
-<div class="actions">
-<a class="primary" href="https://arxiv.org/abs/2612.15437"><svg><use href="#file"/></svg>Paper<svg><use href="#up"/></svg></a>
-<a href="#citation"><b>{ }</b> BibTeX</a>
-<span class="soon"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Code <small>Coming soon</small></span>
-</div></div>
-<figure class="atlas">
-<div class="plates">
-<svg class="engraving" viewBox="0 0 600 560" aria-hidden="true">
-<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85"/></pattern></defs>
-<path fill="url(#dots)" stroke="none" d="M55 47H545V516H55Z"/>
-<g stroke-dasharray="4 5"><path d="M114 147V424M486 147V424M300 151V538M300 200V296"/><ellipse cx="300" cy="420" rx="272" ry="121"/></g>
-<ellipse cx="300" cy="420" rx="255" ry="110"/>
-<path d="M300 292v15m0 220v20M19 420h45m474 0h43M41 57h18m-9-9v18m482-9h18m-9-9v18M42 516h18m-9-9v18m481-9h18m-9-9v18"/>
-</svg>
-<canvas id="stack" width="1200" height="1120" role="img" aria-label="Corresponding panorama, paired synthetic view and ground-truth satellite tile from Figure S3"></canvas>
-<svg class="leaders" viewBox="0 0 600 560" aria-hidden="true">
-<path d="M404 133h58l27-27h100M172 303h-47l-26-26H9M404 440h71l24-24h93"/>
-<g><circle cx="404" cy="133" r="5"/><circle cx="172" cy="303" r="5"/><circle cx="404" cy="440" r="5"/></g></svg>
-<span class="tag t1">Panorama</span><span class="tag t2">Synthetic</span><span class="tag t3">Satellite</span>
+<p>School of Science and Engineering,<wbr> The Chinese University of Hong Kong (Shenzhen)</p>
+<small>* Equal contribution &nbsp;&nbsp; † Corresponding author</small>
+<div class="actions"><a href="https://arxiv.org/pdf/2612.15437"><svg viewBox="0 0 24 24"><path d="M4 2h10l6 6v14H4ZM14 2v7h6M8 13h8m-8 4h6"/></svg>Paper PDF</a><a href="https://arxiv.org/abs/2612.15437">arXiv ↗</a><a href="#citation">{ } &nbsp;BibTeX</a><a href="https://github.com/Angelocaduto927/Official_RSGeo"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Code · Coming soon</a></div>
 </div>
-<figcaption class="pager"><button aria-label="Previous location"><svg class="back"><use href="#arrow"/></svg></button><span id="location" aria-live="polite"></span><button aria-label="Next location"><svg><use href="#arrow"/></svg></button></figcaption>
-</figure></div></div>
-<div class="sourcebar"><div class="wrap"><a href="#overview"><span>↓</span> Explore the paper</a><a class="refnote" href="#limits">Fig. S3 · Ground truth shown · See retrieval ↓</a></div></div>
-<section id="overview" class="wrap section">
-<div class="label">01 &nbsp; / &nbsp; Overview</div>
-<div class="intro"><div><h2>Same road.<br><em>Different rooftops.</em></h2><a class="finding" href="#results">94.16% Recall@1 on CVUSA <span>↓</span></a></div>
-<div><p>RSGeo learns to match a street panorama to a satellite image without ground-truth training pairs. A synthetic overhead view gives the model a starting point. It can preserve a road junction while inventing the shape of a roof.</p>
-<p>First, RSGeo learns from structures that survive changes in the synthesis. Then it mines pairs of real images to learn the details that distinguish one place from another.</p></div></div>
-<div class="toolbar"><h3>One panorama, three orientations</h3><div class="switch" id="shifts" role="group" aria-label="Panorama orientation"><button aria-pressed="true">Original</button><button>Shift 1</button><button>Shift 2</button></div></div>
-<figure><div class="triptych" role="group" aria-label="Motivating example from Figure 1"><div><canvas width="182" height="182" aria-label="Ground query"></canvas><span>Ground query</span></div><svg><use href="#arrow"/></svg><div><canvas width="182" height="182" aria-label="Synthetic view"></canvas><span>Synthetic view</span></div><svg><use href="#arrow"/></svg><div><canvas width="182" height="182" aria-label="Retrieved satellite image"></canvas><span>Top retrieval</span></div></div>
-<figcaption class="caption"><div aria-live="polite" id="outcome"></div><a href="figures/motivation.png">Fig. 1 <svg><use href="#up"/></svg></a></figcaption></figure>
-</section>
-<div class="dark">
-<section id="reliability" class="wrap section">
-<div class="label">02 &nbsp; / &nbsp; Reliability</div>
-<div class="intro"><h2>Two views,<br><em>two kinds of evidence.</em></h2>
-<p>In the synthetic view, SRG gives more weight to consistent structures. In the panorama, CVAI highlights regions that help distinguish the paired view from a nearby alternative in feature space.</p></div>
-<div class="toolbar"><div class="samples" role="group" aria-label="Select a scene"></div><div class="switch" id="modes" role="group" aria-label="View mode"><button>Images</button><button aria-pressed="true">Compare</button><button>Weights</button></div></div>
-<figure>
-<div class="pair">
-<div><div class="image-label">Panorama <span>CVAI</span></div><div class="reveal"><canvas width="226" height="112"></canvas><canvas width="226" height="112"></canvas><i></i><input type="range" min="0" max="100" value="48" aria-label="Panorama image share"></div></div>
-<div><div class="image-label">Synthetic view <span>SRG</span></div><div class="reveal"><canvas width="112" height="112"></canvas><canvas width="112" height="112"></canvas><i></i><input type="range" min="0" max="100" value="48" aria-label="Synthetic image share"></div></div>
-</div>
-<figcaption class="caption"><div><strong id="scene" aria-live="polite"></strong> <span id="observation"></span></div><span class="scale">Lower <i></i> Higher</span></figcaption>
+<figure class="opening">
+<div class="pair"><div><img src="media/shift-1-ground.webp" width="1664" height="832" fetchpriority="high" alt="Street panorama looking across a residential junction"><span>Ground panorama</span></div><div><img src="media/shift-1-retrieval.webp" width="1200" height="1200" fetchpriority="high" alt="Matching real satellite image of the same junction"><span>Matching satellite image</span></div></div>
+<figcaption>RSGeo learns to match panoramas to satellite images without ground-truth training pairs. The two views above show the same junction from Figure 1.</figcaption>
 </figure>
-<div class="source"><a href="figures/responses.png">Fig. S1 <svg><use href="#up"/></svg></a> Drag either divider to compare the images with their training weights. All views are static crops from the paper.</div>
-</section></div>
-<section id="method" class="wrap section">
-<div class="label">03 &nbsp; / &nbsp; Method</div>
-<h2>From structure <em>to detail.</em></h2>
-<div class="modules" role="group" aria-label="Explore architecture"><button aria-pressed="true">Full pipeline</button><button>SRG</button><button>CVAI</button><button>Pair mining</button></div>
-<div id="explanation" aria-live="polite"></div>
-<figure><button id="zoom" aria-label="Enlarge full method figure"><img src="figures/method.png" alt="RSGeo architecture showing structure-centric training, the SRG pretraining branch, and progressive discriminant learning" width="2293" height="1421"><span>＋</span></button>
-<figcaption class="caption"><span>Fig. 2 &nbsp;·&nbsp; Select a module to highlight its role in training.</span><a href="figures/method.png">Full resolution <svg><use href="#up"/></svg></a></figcaption></figure>
-<div class="deployment"><h3>At inference</h3><p>DINOv3 and SuperVLAD encode each view independently. Satellite descriptors can be indexed in advance. A query panorama retrieves its closest matches by cosine similarity. Synthesis, spatial weighting and pair mining are used only during training.</p></div>
+<section id="overview">
+<h2>Abstract</h2>
+<p>Self-supervised cross-view geo-localization aims to learn cross-view representations without using paired training data. Existing synthesis-assisted methods leverage a synthetic view to initialize cross-view correspondence and further train on real images with self-supervised or semi-supervised approaches. However, the inconsistent reliability within synthetic views is overlooked. While the spatial layout of roads and buildings is relatively stable, local appearance is often distorted by synthesizer-induced artifacts. The direct use of synthetic views introduces noisy supervision, which biases the initial representation and reduces the quality of subsequent pair mining. To address this, we propose RSGeo, a reliability-guided self-supervised framework with two training stages. Firstly, Structure-Centric Training captures reliable coarse spatial structures in synthetic views, and discriminative and view-consistent regions in panoramas, providing structure-centric cross-view representations. Furthermore, Progressive Discriminant Learning gradually expands the panorama-satellite pair training set while alleviating noisy supervision from incorrect pairs, allowing the model to learn fine-grained discriminative features from real satellite images. Experiments on CVUSA and CVACT show that RSGeo outperforms existing self-supervised methods and demonstrates stronger generalization ability.</p>
+<h3>Key contributions</h3>
+<ol class="contrib">
+<li><b>Patch reliability.</b> Shifting a panorama changes the input to the synthesizer without changing the location. Agreement across the aligned outputs provides a training signal for identifying stable overhead structures.</li>
+<li><b>Cross-view anchors.</b> A panorama patch is useful when it matches its own synthetic view more strongly than a similar view of another location. This comparison guides the ground encoder without manual landmark annotations.</li>
+<li><b>Progressive pair mining.</b> RSGeo starts with confident matches in both retrieval directions. As coverage grows, it relaxes the matching rule while preventing multiple panoramas from claiming the same satellite image.</li>
+</ol>
+<h3>One location, three different retrievals</h3>
+<p>Roll a panorama horizontally and the same trees and houses appear in a new order. After synthesis and alignment, the main road is still recognizable. Compare the roofs in the upper right and lower left of the synthetic views. These local differences can change the highest-ranked satellite image.</p>
+<div class="tools"><div class="tabs" id="shifts" role="group" aria-label="Orientation"><button>Original</button><button>Shift 1</button><button>Shift 2</button></div><a href="figures/motivation.png">Original Figure 1 ↗</a></div>
+<figure><div id="shift" class="trio"></div><figcaption id="outcome" aria-live="polite"></figcaption></figure>
+<p class="note">This motivating example shows the sensitivity of synthesis-assisted retrieval. All interactive comparisons on this page use fixed examples from the paper and its supplement. No model runs in the browser.</p>
 </section>
-<div class="tint"><section id="results" class="wrap section">
-<div class="label">04 &nbsp; / &nbsp; Results</div>
-<div class="toolbar"><h2>Retrieval <em>results.</em></h2>
-<div class="switch" id="regime" role="group" aria-label="Evaluation protocol"><button aria-pressed="true">In-domain</button><button>Cross-dataset</button></div></div>
-<div id="benchmarks" role="group" aria-label="Benchmark"></div>
-<div id="scores" aria-live="polite"></div>
-<p class="source">Selected results from the <a href="https://arxiv.org/pdf/2612.15437">paper <svg><use href="#up"/></svg></a>. These are static measurements. Underlines mark the highest recall (%) among the rows shown. GT is the share of ground-truth training pairs.</p>
-<details id="limits"><summary>When the nearest match is a different tile</summary>
-<p>The opening illustration shows the paired views from Figure S3. The top retrieval and the reference tile overlap closely. The correct reference ranks second in every example. Browse the examples to compare their centers.</p>
-<div class="failure" role="group" aria-label="The first-ranked satellite image compared with the paired reference"><div><canvas width="226" height="112"></canvas>Panorama</div><div><canvas width="112" height="112"></canvas>Top 1</div><div><canvas width="112" height="112"></canvas>Ground truth</div></div>
-<div class="caption"><span id="distance" aria-live="polite"></span><button id="nextCase">Next case <svg><use href="#arrow"/></svg></button><a href="figures/references.png">Fig. S3 <svg><use href="#up"/></svg></a></div></details>
-</section></div>
-<section id="citation" class="wrap section">
-<div class="label">05 &nbsp; / &nbsp; Citation</div>
-<div class="toolbar"><h2>Cite <em>RSGeo.</em></h2><button id="copyBtn" class="primary"><svg><use href="#copy"/></svg><span aria-live="polite">Copy BibTeX</span></button></div>
-<pre><code id="bib">@misc{yin2026sketch,
+<section id="method"><h2>Method</h2>
+<p>RSGeo changes the source of supervision during training. At first, every panorama has a known synthetic counterpart, but some parts of that image are unreliable. Later, real satellite images provide authentic details, but the correspondence itself is uncertain.</p>
+<h3>Framework overview</h3>
+<div class="tools"><div class="tabs" id="modules" role="group" aria-label="Architecture focus"><button>Full model</button><button>SRG</button><button>CVAI</button><button>Pair mining</button></div><a href="media/framework.webp">4580 × 2841 ↗</a></div>
+<figure><div class="diagram"><img src="media/framework.webp" loading="lazy" width="4580" height="2841" alt="RSGeo architecture with Stage I at the top and Stage II below"><i hidden></i></div>
+<figcaption id="focusText" aria-live="polite"></figcaption></figure>
+<p class="note">Select any image to inspect it at its original resolution. In the framework viewer, the selected module opens in focus.</p>
+<h3>Stage I. Structure-Centric Training</h3>
+<p>A shared DINOv3 encoder produces spatial features for the panorama and its synthetic overhead view. SuperVLAD pools them into global descriptors. Before pooling, the two branches receive different signals about which regions to trust.</p>
+<h4>Spatial Reliability Generator (SRG)</h4>
+<p>RSGeo generates K overhead views from the original panorama and K − 1 cyclic shifts. Each shift induces a known rotation overhead. Undoing these rotations brings the synthetic features into a common orientation, so the comparison is made at corresponding positions.</p>
+<div class="strip" id="variants"></div>
+<div class="caption">Figure 1a. The aligned synthetic views preserve the junction while roof shapes and surface textures vary. Open each view to examine the patches.</div>
+<p>At position p, the target uses the least similar pair of aligned feature vectors. With three variants, all three pairwise comparisons must agree for a patch to receive a high score.</p>
+<div class="eq">M<sup>R</sup>(p) = ½ [1 + min<sub>a &lt; b</sub> cos(F̃<sub>a</sub>(p), F̃<sub>b</sub>(p))]<small>Eq. 1</small></div>
+<p>Here F̃ denotes an aligned synthetic feature map. The minimum is computed separately at each position. Even if two views agree on a roof, a disagreement with the third lowers its target weight.</p>
+<div class="eq">M̂<sup>R</sup> = ℛ(F<sub>syn</sub>) &nbsp;&nbsp; L<sub>SRG</sub> = ‖M̂<sup>R</sup> − M<sup>R</sup>‖<sub>1</sub><small>Eq. 2</small></div>
+<p>The multi-view targets are computed offline. A small convolutional predictor learns to reproduce them from one synthetic view using an L1 loss. Stage I then fine-tunes this predictor through retrieval, avoiding repeated synthesis for every training step.</p>
+<h4>Cross-View Anchor Identifier (CVAI)</h4>
+<p>A long road can be consistent across synthetic variants yet common to many locations. CVAI asks for a more specific signal from the panorama. It keeps a first-in, first-out queue of synthetic descriptors and reliability-weighted patch tokens. The closest global descriptor from another panorama supplies a competing reference.</p>
+<div class="eq">M<sup>D</sup><sub>g</sub> = N [S(F<sub>g</sub>, F<sup>R</sup><sub>syn</sub>) − S(F<sub>g</sub>, F<sup>R</sup><sub>ref</sub>)]<small>Eq. 3</small></div>
+<p>For each ground patch, S takes its highest similarity to any patch in the comparison view. N normalizes the difference between the paired and competing scores. A tree line shared by both candidates contributes less than a landmark that strongly favors the paired view. CVAI adds no trainable parameters and requires no explicit pixel correspondence.</p>
+<h4>Descriptor alignment</h4>
+<p>Both the standard panorama descriptor and the CVAI-weighted descriptor are trained against the SRG-weighted synthetic descriptor. Each InfoNCE term brings paired descriptors together while contrasting them with other examples in the batch.</p>
+<div class="eq">L<sub>1</sub> = L<sub>Info</sub>(Z<sub>g</sub>, Z<sup>R</sup><sub>syn</sub>) + 0.25 L<sub>Info</sub>(Z<sup>D</sup><sub>g</sub>, Z<sup>R</sup><sub>syn</sub>)<small>Eq. 5</small></div>
+<h3>Stage II. Progressive Discriminant Learning</h3>
+<p>The encoder and aggregator now work with real panoramas and real satellite images. An overhead image can show the actual roofline, road surface and vegetation that synthesis distorted. The first challenge is deciding which candidate pairs to admit.</p>
+<div class="eq">Δ = s<sub>(1)</sub> − s<sub>(2)</sub> &nbsp;&nbsp; Δ ≥ τ<sub>r</sub><small>Margin filter</small></div>
+<p>The two scores are the highest and second-highest satellite similarities for the same query. A narrow gap indicates ambiguity even when the top score is large. The round-specific threshold controls which proposals can enter training.</p>
+<ol class="steps">
+<li><b>High-Confidence Initialization.</b> A panorama must pass the margin test and retrieve a satellite image that ranks the same panorama first in reverse retrieval. This mutual check prioritizes precision while the model is adapting to real imagery.</li>
+<li><b>Optimal Matching Expansion (OME).</b> Once high-confidence pairs cover 40% of queries, each margin-qualified panorama proposes its top satellite image. If multiple queries select the same tile, only the highest-scoring pair survives. The other queries remain unmatched in that round.</li>
+<li><b>Curriculum learning.</b> Each round re-encodes the collections and mines a fresh set of pairs. The threshold decreases with the learning rate, allowing harder matches to enter as the representation improves.</li>
+</ol>
+<div class="eq">L<sub>2</sub> = L<sub>Info</sub>(Z<sub>g</sub>, Z<sub>s</sub>)<small>Eq. 6</small></div>
+<p>The Stage II objective uses the mined real satellite descriptor Z<sub>s</sub>. SRG, CVAI and the synthetic queue have already served their purpose in Stage I.</p>
+<h3>Retrieval at inference</h3>
+<p>Gallery images can be encoded once and indexed in advance. A query panorama passes independently through DINOv3-L/16 and SuperVLAD. Cosine similarity ranks the normalized gallery descriptors directly. There is no synthesis, pair mining, reranking or test-time ensemble.</p>
+</section>
+<section id="visuals"><h2>Visualizing spatial reliability</h2>
+<p>Warm colors indicate larger weights. The left column shows the SRG response over a synthetic view. The right column shows the CVAI response on the corresponding panorama. The maps measure different properties, so a strong response in one view need not occupy the same area in the other.</p>
+<div class="maphead"><span>SRG · Synthetic view</span><span>CVAI · Panorama</span></div>
+<div id="maps"></div>
+<div class="caption">Figure 5. SRG follows the road and intersection geometry. CVAI assigns high weights to distinctive groups of trees along the horizon.</div>
+<h3>Explore six paired responses</h3>
+<p>Choose a scene and drag the divider across the panorama. The two overhead panels show the corresponding synthetic input and its SRG map side by side. The same view can contain stable geometry and weakly weighted vegetation.</p>
+<div class="tools"><div class="tabs" id="scenes" role="group" aria-label="Scene"></div><div class="tabs" id="modes" role="group" aria-label="Panorama overlay"><button>Image</button><button>Compare</button><button>Weights</button></div></div>
+<figure><div id="explorer"><div><div class="compare"><img id="ground" alt="Panorama"><img id="weight" alt="CVAI map"><i></i><input type="range" min="0" max="100" value="50" aria-label="Panorama visible percentage"></div><div class="links"><a id="groundLink">Panorama ↗</a><a id="weightLink">CVAI map ↗</a></div></div><div id="overhead"></div></div>
+<figcaption id="reading" aria-live="polite"></figcaption></figure>
+<h3>Reliability on real satellite imagery</h3>
+<p>The paper also applies the offline SRG predictor directly to features from real satellite tiles without adapting it to that domain. Roads and building boundaries often receive larger weights than irregular tree canopies. This is a qualitative transfer test. It does not measure pixel-level accuracy or add SRG to the inference pipeline.</p>
+<div id="real" class="grid4"></div>
+<div class="caption">Figure S2. Each real satellite tile is paired with its predicted reliability map.</div>
+</section>
+<section id="results"><h2>Retrieval results</h2>
+<p>CVUSA covers varied geographic regions. CVACT concentrates many similar-looking locations in one metropolitan area. Both benchmarks provide 35,532 official training pairs. RSGeo discards the pairing information during training and uses the ground truth for evaluation.</p>
+<p>CVUSA and CVACT Val each have 8,884 evaluation pairs. CVACT Test increases the search to 92,802 panorama queries. Recall@K is the percentage of queries whose reference tile appears within the first K results. R@1% uses the top one percent of the gallery.</p>
+<h3>In-domain evaluation</h3>
+<div class="tools"><div id="metrics" class="tabs" role="group" aria-label="Recall metric"><button>R@1</button><button>R@5</button><button>R@10</button><button>R@1%</button></div><span>0% ground-truth training pairs</span></div>
+<div id="bars" aria-live="polite"></div>
+<p>At rank one, RSGeo improves over UCVGL (base) by 1.60 percentage points on CVUSA, 3.77 on CVACT Val and 2.33 on CVACT Test. The advantage depends on the cutoff. On CVUSA, UCVGL retains higher recall at the three wider cutoffs.</p>
+<h4>Table 1. Full in-domain comparison</h4>
+<div id="domains" class="tabs" role="group" aria-label="Table split"><button>CVUSA</button><button>CVACT Val</button><button>CVACT Test</button></div>
+<div id="mainTable"><div class="scroll" tabindex="0" role="region" aria-label="All in-domain results"><table><thead><tr><th colspan="2" scope="colgroup"></th><th colspan="4" scope="colgroup">CVUSA</th><th colspan="4" scope="colgroup">CVACT Val</th><th colspan="4" scope="colgroup">CVACT Test</th></tr><tr><th scope="col">Method</th><th scope="col">GT</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@10</th><th scope="col">R@1%</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@10</th><th scope="col">R@1%</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@10</th><th scope="col">R@1%</th></tr></thead><tbody><tr class=""><th scope="row">SAFA</th><td>100%</td><td>89.84</td><td>96.93</td><td>98.14</td><td>99.64</td><td>81.03</td><td>92.80</td><td>94.84</td><td>98.17</td><td>–</td><td>–</td><td>–</td><td>–</td></tr><tr class=""><th scope="row">TransGeo</th><td>100%</td><td>94.08</td><td>98.36</td><td>99.04</td><td>99.77</td><td>84.95</td><td>94.14</td><td>95.78</td><td>98.37</td><td>–</td><td>–</td><td>–</td><td>–</td></tr><tr class=""><th scope="row">Sample4Geo</th><td>100%</td><td>98.68</td><td>99.68</td><td>99.78</td><td>99.87</td><td>90.35</td><td>96.61</td><td>97.53</td><td>98.78</td><td>71.51</td><td>92.42</td><td>94.45</td><td>98.70</td></tr><tr class=""><th scope="row">CV-Cities</th><td>100%</td><td>99.19</td><td>99.80</td><td>–</td><td>–</td><td>92.59</td><td>97.16</td><td>–</td><td>–</td><td>73.70</td><td>94.28</td><td>–</td><td>–</td></tr><tr class=""><th scope="row">SinGeo</th><td>100%</td><td>97.3</td><td>–</td><td>–</td><td>99.9</td><td>87.1</td><td>–</td><td>–</td><td>96.9</td><td>69.6</td><td>–</td><td>–</td><td>97.1</td></tr><tr class=""><th scope="row">Geo²</th><td>100%</td><td>98.83</td><td>99.72</td><td>99.79</td><td>99.91</td><td>94.36</td><td>97.41</td><td>97.97</td><td>99.05</td><td>75.08</td><td>94.89</td><td>95.77</td><td>99.01</td></tr><tr class=""><th scope="row">UCVGL (small)</th><td>0%</td><td>87.90</td><td>95.86</td><td>97.51</td><td><b>99.63</b></td><td>82.96</td><td>92.96</td><td>94.43</td><td>97.37</td><td>58.85</td><td>84.27</td><td>88.16</td><td>97.45</td></tr><tr class=""><th scope="row">UCVGL (base)</th><td>0%</td><td>92.56</td><td><b>97.67</b></td><td><b>98.55</b></td><td>99.61</td><td>84.58</td><td>93.95</td><td>95.29</td><td>97.59</td><td>60.53</td><td>86.35</td><td>89.77</td><td>97.52</td></tr><tr class="ours"><th scope="row">RSGeo</th><td>0%</td><td><b>94.16</b></td><td>97.37</td><td>97.90</td><td>99.08</td><td><b>88.35</b></td><td><b>96.37</b></td><td><b>97.40</b></td><td><b>98.77</b></td><td><b>62.86</b></td><td><b>90.52</b></td><td><b>93.46</b></td><td><b>98.70</b></td></tr></tbody></table></div></div>
+<p class="note">All values are percentages. GT is the share of labeled training pairs. Bold values mark the best result among methods using 0% GT. A dash indicates an unreported result.</p>
+<h3>Cross-dataset generalization</h3>
+<p>Train on one dataset and evaluate on the other without target-domain fine-tuning. The arrows run from the training dataset to the evaluation dataset. The CVACT target uses its validation split.</p>
+<h4>Table 2. Transfer without target adaptation</h4>
+<div class="scroll" tabindex="0" role="region" aria-label="Cross-dataset results"><table><thead><tr><th colspan="2" scope="colgroup"></th><th colspan="2" scope="colgroup">CVACT → CVUSA</th><th colspan="2" scope="colgroup">CVUSA → CVACT</th></tr><tr><th scope="col">Method</th><th scope="col">GT</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@1</th><th scope="col">R@5</th></tr></thead><tbody><tr class=""><th scope="row">SAFA</th><td>100%</td><td>21.45</td><td>36.55</td><td>30.40</td><td>52.93</td></tr><tr class=""><th scope="row">TransGeo</th><td>100%</td><td>17.45</td><td>32.49</td><td>37.81</td><td>61.57</td></tr><tr class=""><th scope="row">Sample4Geo</th><td>100%</td><td>21.05</td><td>36.24</td><td>29.00</td><td>51.59</td></tr><tr class=""><th scope="row">Geo²</th><td>100%</td><td>55.14</td><td>73.58</td><td>63.17</td><td>82.53</td></tr><tr class=""><th scope="row">UCVGL</th><td>0%</td><td>14.52</td><td>28.97</td><td>38.94</td><td>57.72</td></tr><tr class="ours"><th scope="row">RSGeo</th><td>0%</td><td><b>57.80</b></td><td><b>75.34</b></td><td><b>69.44</b></td><td><b>87.38</b></td></tr></tbody></table></div>
+<p>Training on CVACT and evaluating on CVUSA yields 57.80% R@1. The reverse direction reaches 69.44%. The corresponding values for supervised Geo² are 55.14% and 63.17%. These transfer results use a different protocol from the in-domain scores above.</p>
+<h3>Controlling for the encoder and aggregator</h3>
+<p>Architecture choices also affect retrieval. The supplement adapts UCVGL to use the same DINOv3-L and SuperVLAD combination as RSGeo. This improves UCVGL’s transfer score but reduces its in-domain result. The gap remains in both settings.</p>
+<h4>Table S7. Training on CVUSA, R@1 (%)</h4>
+<div class="scroll" tabindex="0" role="region" aria-label="matched"><table><thead><tr><th scope="col">Configuration</th><th scope="col">CVUSA</th><th scope="col">CVUSA → CVACT</th></tr></thead><tbody><tr class=""><th scope="row">UCVGL (ConvNeXt-B + SAFA)</th><td>92.56</td><td>38.94</td></tr><tr class=""><th scope="row">UCVGL (DINOv3-L + SuperVLAD)</th><td>82.74</td><td>42.93</td></tr><tr class="ours"><th scope="row">RSGeo</th><td>94.16</td><td>69.44</td></tr></tbody></table></div>
+</section>
+<section id="analysis"><h2>Experimental analysis</h2>
+<h3>Stage I component ablation</h3>
+<p>The first comparison stops before mining real pairs. Adding SRG improves R@1 on CVACT Val from 43.17% to 43.88%. Adding CVAI on top of SRG brings it to 45.09%. The gain is smaller on CVUSA, where the baseline still has the highest R@5.</p>
+<h4>Table 3. Cumulative Stage I ablation (%)</h4>
+<div class="scroll" tabindex="0" role="region" aria-label="Stage I ablation"><table><thead><tr><th colspan="1" scope="colgroup"></th><th colspan="2" scope="colgroup">CVACT Val</th><th colspan="2" scope="colgroup">CVUSA</th></tr><tr><th scope="col">Modules</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@1</th><th scope="col">R@5</th></tr></thead><tbody><tr class=""><th scope="row">Baseline</th><td>43.17</td><td>64.21</td><td>22.05</td><td>38.72</td></tr><tr class=""><th scope="row">+ SRG</th><td>43.88</td><td>64.95</td><td>22.22</td><td>38.43</td></tr><tr class="ours"><th scope="row">+ SRG + CVAI</th><td>45.09</td><td>65.51</td><td>22.39</td><td>38.59</td></tr></tbody></table></div>
+<h3>Effects on downstream learning</h3>
+<p>To isolate the effect of initialization, each Stage I variant continues through the same Stage II procedure. The combined model starts with broader pair coverage than the baseline, despite slightly lower initial precision in this comparison. Its final CVUSA R@1 improves by 2.21 percentage points.</p>
+<h4>Table S9. CVUSA retrieval and initial pair quality (%)</h4>
+<div class="scroll" tabindex="0" role="region" aria-label="down"><table><thead><tr><th scope="col">Stage I setting</th><th scope="col">Epoch 1 R@1</th><th scope="col">Final R@1</th><th scope="col">Precision</th><th scope="col">Coverage</th></tr></thead><tbody><tr class=""><th scope="row">Baseline</th><td>44.38</td><td>91.95</td><td>89.30</td><td>1.29</td></tr><tr class=""><th scope="row">SRG</th><td>44.96</td><td>92.94</td><td>89.23</td><td>1.28</td></tr><tr class=""><th scope="row">CVAI</th><td>46.92</td><td>93.74</td><td>88.67</td><td>1.57</td></tr><tr class="ours"><th scope="row">SRG + CVAI</th><td>48.81</td><td>94.16</td><td>88.52</td><td>1.59</td></tr></tbody></table></div>
+<p class="note">Epoch 1 and final refer to Stage II retrieval. Precision and coverage refer to the initial mined set in this ablation. Figure 4 below reports a separate comparison with UCVGL.</p>
+<h3>Stage II component ablation</h3>
+<p>Removing the early mutual check or admitting difficult matches without the curriculum produces the largest drops in this experiment. Removing OME has a smaller effect, but still lowers final R@1 by 3.49 points.</p>
+<h4>Table S10. Removing one component at a time on CVUSA (%)</h4>
+<div class="scroll" tabindex="0" role="region" aria-label="stage2"><table><thead><tr><th scope="col">Stage II setting</th><th scope="col">R@1</th><th scope="col">R@1%</th></tr></thead><tbody><tr class=""><th scope="row">Without High-Confidence Initialization</th><td>54.18</td><td>84.64</td></tr><tr class=""><th scope="row">Without Curriculum Learning</th><td>58.87</td><td>93.03</td></tr><tr class=""><th scope="row">Without Optimal Matching Expansion</th><td>90.67</td><td>96.43</td></tr><tr class="ours"><th scope="row">Full model</th><td>94.16</td><td>99.08</td></tr></tbody></table></div>
+<h3>Sensitivity to synthesis and mining</h3>
+<figure class="plot"><img loading="lazy" src="media/sensitivity.webp" width="1040" height="561" alt="CVACT R@1 and mAP over variant count and initial mining threshold"><figcaption>Figure 3. Stage I varies the number of synthetic variants. Stage II varies the initial margin threshold on CVACT.</figcaption></figure>
+<p><b>Variant count.</b> With K = 2, the target depends on a single comparison. Increasing K makes the minimum stricter. K = 3 reaches 45.09% R@1, compared with 44.89% for K = 4. Four variants give slightly higher mAP, but three require less offline synthesis.</p>
+<p><b>Initial threshold.</b> A low threshold admits ambiguous matches, while a high one limits coverage. Across the tested range from 0.035 to 0.075 on CVACT, both metrics peak at 0.055. The CVUSA training recipe uses 0.07.</p>
+<h3>Learning dynamics and pair quality</h3>
+<figure class="plot"><img loading="lazy" src="media/dynamics.webp" width="1434" height="744" alt="Early Stage II CVUSA recall and counts of correct and incorrect mined pairs"><figcaption>Figure 4. The left panel tracks retrieval recall. The right panel counts accepted pairs and displays their precision. Both horizontal axes denote epochs.</figcaption></figure>
+<p>At initialization, RSGeo mines 572 pairs at 85.49% precision, compared with 555 pairs at 73.87% for UCVGL. By epoch 2, RSGeo mines 12,906 pairs at 98.5% precision. UCVGL mines 10,156 at 86.5%.</p>
+<p>The dip at epoch 4 coincides with the switch to Optimal Matching Expansion. The authors attribute it to a broader and more uncertain training set. Retrieval begins to recover as the model adapts to that set.</p>
+<h3>Training setup and computational cost</h3>
+<p>Both stages use 1,024-dimensional spatial features. The reported experiments run on two NVIDIA A800 GPUs. Stage I uses SGD for 40 epochs with batches of 8 and an initial learning rate of 0.008. Stage II uses AdamW for 40 mining rounds with batches of 32 and an initial learning rate of 0.0001.</p>
+<p>Table S3 reports 779.54 seconds per Stage I epoch for the baseline and 935.43 seconds with both modules. Table S4 isolates the OME assignment step at 124.0 ms per round on average. This timing excludes descriptor extraction, similarity computation, candidate retrieval and optimization.</p>
+</section>
+<section id="failures"><h2>Failure cases</h2>
+<h3>Near-duplicate satellite references</h3>
+<p>A correct reference can rank second even when the first result looks almost identical. In all seven examples, the two satellite centers are less than 38 meters apart. Compare the roof edges, road markings and crop boundaries to see the small change in viewpoint.</p>
+<div class="tools"><div id="cases" class="tabs" role="group" aria-label="Failure case"></div><span id="distance" aria-live="polite"></span></div>
+<div id="near" class="trio"></div>
+<div class="caption">Figure S3. The first-ranked tile counts as a miss under exact-reference evaluation. The paired tile ranks second.</div>
+<h3>Missing structure in a complex scene</h3>
+<p>In the example below, the paired synthetic image loses much of the road geometry visible in the competing view. The reliability map can downweight inconsistent regions, but it cannot reconstruct a road that the synthesizer omitted.</p>
+<div id="complex" class="diagnostic"></div>
+<div class="caption">Figure S4. Both overhead images are synthetic. Their maps show the weights assigned by SRG.</div>
+<h3>Reliable structure at the wrong location</h3>
+<p>Long highway segments can look alike from above. In this case the retrieved satellite tile and the reference are 201.53 meters apart. Both corresponding synthetic maps emphasize a similar road layout. A reliable feature can still be a poor identifier of a particular place.</p>
+<div id="road" class="diagnostic"></div>
+<div class="caption">Figure S5. Here the two satellite images are real. The SRG maps come from their corresponding synthetic views.</div>
+</section>
+<section id="citation"><div class="tools"><h2>BibTeX</h2><button id="copy" aria-live="polite">Copy BibTeX</button></div>
+<p>AAAI 2027 · The citation below identifies the December 2026 arXiv preprint.</p>
+<pre><code>@misc{yin2026sketch,
   title         = {Sketch First, Details Later: Reliability-Guided Self-Supervised Cross-View Geo-Localization},
   author        = {Hongrui Yin and Hongyang Zhang and Ziyi Wang and Man On Pun},
   year          = {2026},
@@ -120,9 +175,8 @@
   archivePrefix = {arXiv},
   primaryClass  = {cs.CV},
   url           = {https://arxiv.org/abs/2612.15437}
-}</code></pre>
-</section>
+}</code></pre></section>
 </main>
-<footer class="wrap"><a class="logo" href="#top"><img src="mark.svg" alt="" width="30" height="30">RSGeo</a><span>CUHK-Shenzhen &nbsp; / &nbsp; AAAI 2027</span><a href="#top">Back to top ↑</a></footer>
-<dialog aria-label="Full architecture"><form method="dialog"><button aria-label="Close figure">×</button></form><div><img src="figures/method.png" alt="Full RSGeo architecture"></div></dialog>
+<footer><a href="https://github.com/Angelocaduto927/Official_RSGeo">RSGeo on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<dialog aria-label="Image viewer"><div class="controls"><button id="fit">Fit image</button><button id="native">Actual pixels</button><a id="original" target="_blank" rel="noopener">Open original ↗</a><button id="close" aria-label="Close image">×</button></div><div class="viewport"><img alt=""></div></dialog>
 </body></html>
