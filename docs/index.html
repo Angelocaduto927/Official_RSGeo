@@ -10,14 +10,14 @@
 <meta property="og:image" content="https://angelocaduto927.github.io/Official_RSGeo/figures/method.png">
 <link rel="icon" href="mark.svg">
 <link rel="preload" as="font" href="fonts/dm-sans.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
-<script defer src="site.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script defer src="site.js?v=4"></script>
 </head>
 <body id="top">
 <a href="#overview" class="skip">Skip to overview</a>
 <header><div class="bar">
 <a class="brand" href="#top"><img src="mark.svg" width="30" height="30" alt="">RSGeo</a>
-<nav id="nav" aria-label="Project sections"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#visuals">Visualizations</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#failures">Failure cases</a><a href="#citation">BibTeX</a></nav>
+<nav id="nav" aria-label="Project sections"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#visuals">Visualizations</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#citation">BibTeX</a></nav>
 <a class="paper" href="https://arxiv.org/abs/2612.15437">Paper ↗</a>
 <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Navigation">☰</button>
 </div></header>
@@ -32,141 +32,68 @@
 </div>
 <figure class="opening">
 <div class="pair"><div><img src="media/shift-1-ground.webp" width="1664" height="832" fetchpriority="high" alt="Street panorama looking across a residential junction"><span>Ground panorama</span></div><div><img src="media/shift-1-retrieval.webp" width="1200" height="1200" fetchpriority="high" alt="Matching real satellite image of the same junction"><span>Matching satellite image</span></div></div>
-<figcaption>RSGeo learns to match panoramas to satellite images without ground-truth training pairs. The two views above show the same junction from Figure 1.</figcaption>
+<figcaption>RSGeo matches street panoramas to satellite images without labeled training pairs.</figcaption>
 </figure>
 <section id="overview">
 <h2>Abstract</h2>
-<p>Self-supervised cross-view geo-localization aims to learn cross-view representations without using paired training data. Existing synthesis-assisted methods leverage a synthetic view to initialize cross-view correspondence and further train on real images with self-supervised or semi-supervised approaches. However, the inconsistent reliability within synthetic views is overlooked. While the spatial layout of roads and buildings is relatively stable, local appearance is often distorted by synthesizer-induced artifacts. The direct use of synthetic views introduces noisy supervision, which biases the initial representation and reduces the quality of subsequent pair mining. To address this, we propose RSGeo, a reliability-guided self-supervised framework with two training stages. Firstly, Structure-Centric Training captures reliable coarse spatial structures in synthetic views, and discriminative and view-consistent regions in panoramas, providing structure-centric cross-view representations. Furthermore, Progressive Discriminant Learning gradually expands the panorama-satellite pair training set while alleviating noisy supervision from incorrect pairs, allowing the model to learn fine-grained discriminative features from real satellite images. Experiments on CVUSA and CVACT show that RSGeo outperforms existing self-supervised methods and demonstrates stronger generalization ability.</p>
-<h3>Key contributions</h3>
-<ol class="contrib">
-<li><b>Patch reliability.</b> Shifting a panorama changes the input to the synthesizer without changing the location. Agreement across the aligned outputs provides a training signal for identifying stable overhead structures.</li>
-<li><b>Cross-view anchors.</b> A panorama patch is useful when it matches its own synthetic view more strongly than a similar view of another location. This comparison guides the ground encoder without manual landmark annotations.</li>
-<li><b>Progressive pair mining.</b> RSGeo starts with confident matches in both retrieval directions. As coverage grows, it relaxes the matching rule while preventing multiple panoramas from claiming the same satellite image.</li>
-</ol>
-<h3>One location, three different retrievals</h3>
-<p>Roll a panorama horizontally and the same trees and houses appear in a new order. After synthesis and alignment, the main road is still recognizable. Compare the roofs in the upper right and lower left of the synthetic views. These local differences can change the highest-ranked satellite image.</p>
+<p>A synthetic overhead view can preserve the shape of a road but invent details on a rooftop. RSGeo first learns from stable structures, then mines real panorama and satellite pairs to distinguish places with similar layouts.</p>
+<h3>One location, three orientations</h3>
+<p>Switch between horizontal shifts of the same panorama. The junction stays recognizable, but changes in the synthetic rooftops can alter the top retrieval.</p>
 <div class="tools"><div class="tabs" id="shifts" role="group" aria-label="Orientation"><button>Original</button><button>Shift 1</button><button>Shift 2</button></div><a href="figures/motivation.png">Original Figure 1 ↗</a></div>
 <figure><div id="shift" class="trio"></div><figcaption id="outcome" aria-live="polite"></figcaption></figure>
-<p class="note">This motivating example shows the sensitivity of synthesis-assisted retrieval. All interactive comparisons on this page use fixed examples from the paper and its supplement. No model runs in the browser.</p>
+<p class="note">All examples are from the paper. Switching views shows published results without running inference.</p>
 </section>
-<section id="method"><h2>Method</h2>
-<p>RSGeo changes the source of supervision during training. At first, every panorama has a known synthetic counterpart, but some parts of that image are unreliable. Later, real satellite images provide authentic details, but the correspondence itself is uncertain.</p>
-<h3>Framework overview</h3>
+<section id="method">
+<h2>Method</h2>
 <div class="tools"><div class="tabs" id="modules" role="group" aria-label="Architecture focus"><button>Full model</button><button>SRG</button><button>CVAI</button><button>Pair mining</button></div><a href="media/framework.webp">4580 × 2841 ↗</a></div>
 <figure><div class="diagram"><img src="media/framework.webp" loading="lazy" width="4580" height="2841" alt="RSGeo architecture with Stage I at the top and Stage II below"><i hidden></i></div>
 <figcaption id="focusText" aria-live="polite"></figcaption></figure>
-<p class="note">Select any image to inspect it at its original resolution. In the framework viewer, the selected module opens in focus.</p>
 <h3>Stage I. Structure-Centric Training</h3>
-<p>A shared DINOv3 encoder produces spatial features for the panorama and its synthetic overhead view. SuperVLAD pools them into global descriptors. Before pooling, the two branches receive different signals about which regions to trust.</p>
-<h4>Spatial Reliability Generator (SRG)</h4>
-<p>RSGeo generates K overhead views from the original panorama and K − 1 cyclic shifts. Each shift induces a known rotation overhead. Undoing these rotations brings the synthetic features into a common orientation, so the comparison is made at corresponding positions.</p>
+<p>DINOv3 extracts features from each panorama and its synthetic view. Before SuperVLAD pools the features, two modules identify which patches to trust.</p>
 <div class="strip" id="variants"></div>
-<div class="caption">Figure 1a. The aligned synthetic views preserve the junction while roof shapes and surface textures vary. Open each view to examine the patches.</div>
-<p>At position p, the target uses the least similar pair of aligned feature vectors. With three variants, all three pairwise comparisons must agree for a patch to receive a high score.</p>
+<div class="caption">Figure 1a. Compare the road layout and roof edges across the aligned synthetic views.</div>
+<p><b>Spatial Reliability Generator (SRG).</b> At each position p, the least similar pair of aligned features sets the reliability target. A patch gets a high weight only if it stays consistent across all variants.</p>
 <div class="eq">M<sup>R</sup>(p) = ½ [1 + min<sub>a &lt; b</sub> cos(F̃<sub>a</sub>(p), F̃<sub>b</sub>(p))]<small>Eq. 1</small></div>
-<p>Here F̃ denotes an aligned synthetic feature map. The minimum is computed separately at each position. Even if two views agree on a roof, a disagreement with the third lowers its target weight.</p>
-<div class="eq">M̂<sup>R</sup> = ℛ(F<sub>syn</sub>) &nbsp;&nbsp; L<sub>SRG</sub> = ‖M̂<sup>R</sup> − M<sup>R</sup>‖<sub>1</sub><small>Eq. 2</small></div>
-<p>The multi-view targets are computed offline. A small convolutional predictor learns to reproduce them from one synthetic view using an L1 loss. Stage I then fine-tunes this predictor through retrieval, avoiding repeated synthesis for every training step.</p>
-<h4>Cross-View Anchor Identifier (CVAI)</h4>
-<p>A long road can be consistent across synthetic variants yet common to many locations. CVAI asks for a more specific signal from the panorama. It keeps a first-in, first-out queue of synthetic descriptors and reliability-weighted patch tokens. The closest global descriptor from another panorama supplies a competing reference.</p>
-<div class="eq">M<sup>D</sup><sub>g</sub> = N [S(F<sub>g</sub>, F<sup>R</sup><sub>syn</sub>) − S(F<sub>g</sub>, F<sup>R</sup><sub>ref</sub>)]<small>Eq. 3</small></div>
-<p>For each ground patch, S takes its highest similarity to any patch in the comparison view. N normalizes the difference between the paired and competing scores. A tree line shared by both candidates contributes less than a landmark that strongly favors the paired view. CVAI adds no trainable parameters and requires no explicit pixel correspondence.</p>
-<h4>Descriptor alignment</h4>
-<p>Both the standard panorama descriptor and the CVAI-weighted descriptor are trained against the SRG-weighted synthetic descriptor. Each InfoNCE term brings paired descriptors together while contrasting them with other examples in the batch.</p>
-<div class="eq">L<sub>1</sub> = L<sub>Info</sub>(Z<sub>g</sub>, Z<sup>R</sup><sub>syn</sub>) + 0.25 L<sub>Info</sub>(Z<sup>D</sup><sub>g</sub>, Z<sup>R</sup><sub>syn</sub>)<small>Eq. 5</small></div>
+<p>A predictor learns these targets offline, then estimates reliability from a single synthetic view during training.</p>
+<p><b>Cross-View Anchor Identifier (CVAI).</b> For each panorama patch, CVAI compares its best match in the paired synthetic view with its best match in a similar view from another location. A larger advantage for the paired view gives the patch more weight.</p>
 <h3>Stage II. Progressive Discriminant Learning</h3>
-<p>The encoder and aggregator now work with real panoramas and real satellite images. An overhead image can show the actual roofline, road surface and vegetation that synthesis distorted. The first challenge is deciding which candidate pairs to admit.</p>
+<p>RSGeo now learns from real satellite images. It filters candidate pairs by the gap between the two highest similarity scores for each panorama.</p>
 <div class="eq">Δ = s<sub>(1)</sub> − s<sub>(2)</sub> &nbsp;&nbsp; Δ ≥ τ<sub>r</sub><small>Margin filter</small></div>
-<p>The two scores are the highest and second-highest satellite similarities for the same query. A narrow gap indicates ambiguity even when the top score is large. The round-specific threshold controls which proposals can enter training.</p>
-<ol class="steps">
-<li><b>High-Confidence Initialization.</b> A panorama must pass the margin test and retrieve a satellite image that ranks the same panorama first in reverse retrieval. This mutual check prioritizes precision while the model is adapting to real imagery.</li>
-<li><b>Optimal Matching Expansion (OME).</b> Once high-confidence pairs cover 40% of queries, each margin-qualified panorama proposes its top satellite image. If multiple queries select the same tile, only the highest-scoring pair survives. The other queries remain unmatched in that round.</li>
-<li><b>Curriculum learning.</b> Each round re-encodes the collections and mines a fresh set of pairs. The threshold decreases with the learning rate, allowing harder matches to enter as the representation improves.</li>
+<ol>
+<li><b>Initialize.</b> Keep pairs that pass the margin filter and rank first in both retrieval directions.</li>
+<li><b>Expand.</b> At 40% query coverage, Optimal Matching Expansion (OME) relaxes the mutual check. If several qualified panoramas propose the same tile, only the highest-scoring pair survives.</li>
+<li><b>Refine.</b> Re-encode the images and mine fresh pairs each round, gradually lowering the threshold to admit harder matches.</li>
 </ol>
-<div class="eq">L<sub>2</sub> = L<sub>Info</sub>(Z<sub>g</sub>, Z<sub>s</sub>)<small>Eq. 6</small></div>
-<p>The Stage II objective uses the mined real satellite descriptor Z<sub>s</sub>. SRG, CVAI and the synthetic queue have already served their purpose in Stage I.</p>
-<h3>Retrieval at inference</h3>
-<p>Gallery images can be encoded once and indexed in advance. A query panorama passes independently through DINOv3-L/16 and SuperVLAD. Cosine similarity ranks the normalized gallery descriptors directly. There is no synthesis, pair mining, reranking or test-time ensemble.</p>
 </section>
 <section id="visuals"><h2>Visualizing spatial reliability</h2>
-<p>Warm colors indicate larger weights. The left column shows the SRG response over a synthetic view. The right column shows the CVAI response on the corresponding panorama. The maps measure different properties, so a strong response in one view need not occupy the same area in the other.</p>
 <div class="maphead"><span>SRG · Synthetic view</span><span>CVAI · Panorama</span></div>
 <div id="maps"></div>
-<div class="caption">Figure 5. SRG follows the road and intersection geometry. CVAI assigns high weights to distinctive groups of trees along the horizon.</div>
-<h3>Explore six paired responses</h3>
-<p>Choose a scene and drag the divider across the panorama. The two overhead panels show the corresponding synthetic input and its SRG map side by side. The same view can contain stable geometry and weakly weighted vegetation.</p>
-<div class="tools"><div class="tabs" id="scenes" role="group" aria-label="Scene"></div><div class="tabs" id="modes" role="group" aria-label="Panorama overlay"><button>Image</button><button>Compare</button><button>Weights</button></div></div>
-<figure><div id="explorer"><div><div class="compare"><img id="ground" alt="Panorama"><img id="weight" alt="CVAI map"><i></i><input type="range" min="0" max="100" value="50" aria-label="Panorama visible percentage"></div><div class="links"><a id="groundLink">Panorama ↗</a><a id="weightLink">CVAI map ↗</a></div></div><div id="overhead"></div></div>
-<figcaption id="reading" aria-live="polite"></figcaption></figure>
-<h3>Reliability on real satellite imagery</h3>
-<p>The paper also applies the offline SRG predictor directly to features from real satellite tiles without adapting it to that domain. Roads and building boundaries often receive larger weights than irregular tree canopies. This is a qualitative transfer test. It does not measure pixel-level accuracy or add SRG to the inference pipeline.</p>
-<div id="real" class="grid4"></div>
-<div class="caption">Figure S2. Each real satellite tile is paired with its predicted reliability map.</div>
+<div class="caption">Figure 5. Warmer colors indicate higher weights. SRG highlights road geometry, while CVAI emphasizes distinctive landmarks such as the rows of trees.</div>
 </section>
 <section id="results"><h2>Retrieval results</h2>
-<p>CVUSA covers varied geographic regions. CVACT concentrates many similar-looking locations in one metropolitan area. Both benchmarks provide 35,532 official training pairs. RSGeo discards the pairing information during training and uses the ground truth for evaluation.</p>
-<p>CVUSA and CVACT Val each have 8,884 evaluation pairs. CVACT Test increases the search to 92,802 panorama queries. Recall@K is the percentage of queries whose reference tile appears within the first K results. R@1% uses the top one percent of the gallery.</p>
-<h3>In-domain evaluation</h3>
+<p>Recall@K measures how often the correct satellite image appears in the top K results. R@1% uses the top one percent of the gallery.</p>
 <div class="tools"><div id="metrics" class="tabs" role="group" aria-label="Recall metric"><button>R@1</button><button>R@5</button><button>R@10</button><button>R@1%</button></div><span>0% ground-truth training pairs</span></div>
 <div id="bars" aria-live="polite"></div>
-<p>At rank one, RSGeo improves over UCVGL (base) by 1.60 percentage points on CVUSA, 3.77 on CVACT Val and 2.33 on CVACT Test. The advantage depends on the cutoff. On CVUSA, UCVGL retains higher recall at the three wider cutoffs.</p>
-<h4>Table 1. Full in-domain comparison</h4>
+<p>Compared with UCVGL (base), RSGeo gains 1.60 points in R@1 on CVUSA, 3.77 on CVACT Val and 2.33 on CVACT Test. UCVGL retains higher recall at wider cutoffs on CVUSA.</p>
+<h3>Table 1. In-domain retrieval</h3>
 <div id="domains" class="tabs" role="group" aria-label="Table split"><button>CVUSA</button><button>CVACT Val</button><button>CVACT Test</button></div>
 <div id="mainTable"><div class="scroll" tabindex="0" role="region" aria-label="All in-domain results"><table><thead><tr><th colspan="2" scope="colgroup"></th><th colspan="4" scope="colgroup">CVUSA</th><th colspan="4" scope="colgroup">CVACT Val</th><th colspan="4" scope="colgroup">CVACT Test</th></tr><tr><th scope="col">Method</th><th scope="col">GT</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@10</th><th scope="col">R@1%</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@10</th><th scope="col">R@1%</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@10</th><th scope="col">R@1%</th></tr></thead><tbody><tr class=""><th scope="row">SAFA</th><td>100%</td><td>89.84</td><td>96.93</td><td>98.14</td><td>99.64</td><td>81.03</td><td>92.80</td><td>94.84</td><td>98.17</td><td>–</td><td>–</td><td>–</td><td>–</td></tr><tr class=""><th scope="row">TransGeo</th><td>100%</td><td>94.08</td><td>98.36</td><td>99.04</td><td>99.77</td><td>84.95</td><td>94.14</td><td>95.78</td><td>98.37</td><td>–</td><td>–</td><td>–</td><td>–</td></tr><tr class=""><th scope="row">Sample4Geo</th><td>100%</td><td>98.68</td><td>99.68</td><td>99.78</td><td>99.87</td><td>90.35</td><td>96.61</td><td>97.53</td><td>98.78</td><td>71.51</td><td>92.42</td><td>94.45</td><td>98.70</td></tr><tr class=""><th scope="row">CV-Cities</th><td>100%</td><td>99.19</td><td>99.80</td><td>–</td><td>–</td><td>92.59</td><td>97.16</td><td>–</td><td>–</td><td>73.70</td><td>94.28</td><td>–</td><td>–</td></tr><tr class=""><th scope="row">SinGeo</th><td>100%</td><td>97.3</td><td>–</td><td>–</td><td>99.9</td><td>87.1</td><td>–</td><td>–</td><td>96.9</td><td>69.6</td><td>–</td><td>–</td><td>97.1</td></tr><tr class=""><th scope="row">Geo²</th><td>100%</td><td>98.83</td><td>99.72</td><td>99.79</td><td>99.91</td><td>94.36</td><td>97.41</td><td>97.97</td><td>99.05</td><td>75.08</td><td>94.89</td><td>95.77</td><td>99.01</td></tr><tr class=""><th scope="row">UCVGL (small)</th><td>0%</td><td>87.90</td><td>95.86</td><td>97.51</td><td><b>99.63</b></td><td>82.96</td><td>92.96</td><td>94.43</td><td>97.37</td><td>58.85</td><td>84.27</td><td>88.16</td><td>97.45</td></tr><tr class=""><th scope="row">UCVGL (base)</th><td>0%</td><td>92.56</td><td><b>97.67</b></td><td><b>98.55</b></td><td>99.61</td><td>84.58</td><td>93.95</td><td>95.29</td><td>97.59</td><td>60.53</td><td>86.35</td><td>89.77</td><td>97.52</td></tr><tr class="ours"><th scope="row">RSGeo</th><td>0%</td><td><b>94.16</b></td><td>97.37</td><td>97.90</td><td>99.08</td><td><b>88.35</b></td><td><b>96.37</b></td><td><b>97.40</b></td><td><b>98.77</b></td><td><b>62.86</b></td><td><b>90.52</b></td><td><b>93.46</b></td><td><b>98.70</b></td></tr></tbody></table></div></div>
-<p class="note">All values are percentages. GT is the share of labeled training pairs. Bold values mark the best result among methods using 0% GT. A dash indicates an unreported result.</p>
-<h3>Cross-dataset generalization</h3>
-<p>Train on one dataset and evaluate on the other without target-domain fine-tuning. The arrows run from the training dataset to the evaluation dataset. The CVACT target uses its validation split.</p>
-<h4>Table 2. Transfer without target adaptation</h4>
+<p class="note">GT is the share of labeled training pairs. Bold marks the best recall (%) among 0% GT methods. A dash means the result was not reported.</p>
+<h3>Table 2. Cross-dataset retrieval</h3>
+<p>Arrows show training and evaluation direction. Without target-domain fine-tuning, RSGeo reaches 57.80% R@1 on CVUSA and 69.44% on CVACT.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Cross-dataset results"><table><thead><tr><th colspan="2" scope="colgroup"></th><th colspan="2" scope="colgroup">CVACT → CVUSA</th><th colspan="2" scope="colgroup">CVUSA → CVACT</th></tr><tr><th scope="col">Method</th><th scope="col">GT</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@1</th><th scope="col">R@5</th></tr></thead><tbody><tr class=""><th scope="row">SAFA</th><td>100%</td><td>21.45</td><td>36.55</td><td>30.40</td><td>52.93</td></tr><tr class=""><th scope="row">TransGeo</th><td>100%</td><td>17.45</td><td>32.49</td><td>37.81</td><td>61.57</td></tr><tr class=""><th scope="row">Sample4Geo</th><td>100%</td><td>21.05</td><td>36.24</td><td>29.00</td><td>51.59</td></tr><tr class=""><th scope="row">Geo²</th><td>100%</td><td>55.14</td><td>73.58</td><td>63.17</td><td>82.53</td></tr><tr class=""><th scope="row">UCVGL</th><td>0%</td><td>14.52</td><td>28.97</td><td>38.94</td><td>57.72</td></tr><tr class="ours"><th scope="row">RSGeo</th><td>0%</td><td><b>57.80</b></td><td><b>75.34</b></td><td><b>69.44</b></td><td><b>87.38</b></td></tr></tbody></table></div>
-<p>Training on CVACT and evaluating on CVUSA yields 57.80% R@1. The reverse direction reaches 69.44%. The corresponding values for supervised Geo² are 55.14% and 63.17%. These transfer results use a different protocol from the in-domain scores above.</p>
-<h3>Controlling for the encoder and aggregator</h3>
-<p>Architecture choices also affect retrieval. The supplement adapts UCVGL to use the same DINOv3-L and SuperVLAD combination as RSGeo. This improves UCVGL’s transfer score but reduces its in-domain result. The gap remains in both settings.</p>
-<h4>Table S7. Training on CVUSA, R@1 (%)</h4>
-<div class="scroll" tabindex="0" role="region" aria-label="matched"><table><thead><tr><th scope="col">Configuration</th><th scope="col">CVUSA</th><th scope="col">CVUSA → CVACT</th></tr></thead><tbody><tr class=""><th scope="row">UCVGL (ConvNeXt-B + SAFA)</th><td>92.56</td><td>38.94</td></tr><tr class=""><th scope="row">UCVGL (DINOv3-L + SuperVLAD)</th><td>82.74</td><td>42.93</td></tr><tr class="ours"><th scope="row">RSGeo</th><td>94.16</td><td>69.44</td></tr></tbody></table></div>
 </section>
-<section id="analysis"><h2>Experimental analysis</h2>
-<h3>Stage I component ablation</h3>
-<p>The first comparison stops before mining real pairs. Adding SRG improves R@1 on CVACT Val from 43.17% to 43.88%. Adding CVAI on top of SRG brings it to 45.09%. The gain is smaller on CVUSA, where the baseline still has the highest R@5.</p>
-<h4>Table 3. Cumulative Stage I ablation (%)</h4>
+<section id="analysis"><h2>Ablation and sensitivity</h2>
+<h3>Table 3. Stage I ablation</h3>
+<p>On CVACT Val, SRG raises R@1 from 43.17% to 43.88%. Adding CVAI brings it to 45.09% before training on real pairs.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Stage I ablation"><table><thead><tr><th colspan="1" scope="colgroup"></th><th colspan="2" scope="colgroup">CVACT Val</th><th colspan="2" scope="colgroup">CVUSA</th></tr><tr><th scope="col">Modules</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@1</th><th scope="col">R@5</th></tr></thead><tbody><tr class=""><th scope="row">Baseline</th><td>43.17</td><td>64.21</td><td>22.05</td><td>38.72</td></tr><tr class=""><th scope="row">+ SRG</th><td>43.88</td><td>64.95</td><td>22.22</td><td>38.43</td></tr><tr class="ours"><th scope="row">+ SRG + CVAI</th><td>45.09</td><td>65.51</td><td>22.39</td><td>38.59</td></tr></tbody></table></div>
-<h3>Effects on downstream learning</h3>
-<p>To isolate the effect of initialization, each Stage I variant continues through the same Stage II procedure. The combined model starts with broader pair coverage than the baseline, despite slightly lower initial precision in this comparison. Its final CVUSA R@1 improves by 2.21 percentage points.</p>
-<h4>Table S9. CVUSA retrieval and initial pair quality (%)</h4>
-<div class="scroll" tabindex="0" role="region" aria-label="down"><table><thead><tr><th scope="col">Stage I setting</th><th scope="col">Epoch 1 R@1</th><th scope="col">Final R@1</th><th scope="col">Precision</th><th scope="col">Coverage</th></tr></thead><tbody><tr class=""><th scope="row">Baseline</th><td>44.38</td><td>91.95</td><td>89.30</td><td>1.29</td></tr><tr class=""><th scope="row">SRG</th><td>44.96</td><td>92.94</td><td>89.23</td><td>1.28</td></tr><tr class=""><th scope="row">CVAI</th><td>46.92</td><td>93.74</td><td>88.67</td><td>1.57</td></tr><tr class="ours"><th scope="row">SRG + CVAI</th><td>48.81</td><td>94.16</td><td>88.52</td><td>1.59</td></tr></tbody></table></div>
-<p class="note">Epoch 1 and final refer to Stage II retrieval. Precision and coverage refer to the initial mined set in this ablation. Figure 4 below reports a separate comparison with UCVGL.</p>
-<h3>Stage II component ablation</h3>
-<p>Removing the early mutual check or admitting difficult matches without the curriculum produces the largest drops in this experiment. Removing OME has a smaller effect, but still lowers final R@1 by 3.49 points.</p>
-<h4>Table S10. Removing one component at a time on CVUSA (%)</h4>
-<div class="scroll" tabindex="0" role="region" aria-label="stage2"><table><thead><tr><th scope="col">Stage II setting</th><th scope="col">R@1</th><th scope="col">R@1%</th></tr></thead><tbody><tr class=""><th scope="row">Without High-Confidence Initialization</th><td>54.18</td><td>84.64</td></tr><tr class=""><th scope="row">Without Curriculum Learning</th><td>58.87</td><td>93.03</td></tr><tr class=""><th scope="row">Without Optimal Matching Expansion</th><td>90.67</td><td>96.43</td></tr><tr class="ours"><th scope="row">Full model</th><td>94.16</td><td>99.08</td></tr></tbody></table></div>
-<h3>Sensitivity to synthesis and mining</h3>
-<figure class="plot"><img loading="lazy" src="media/sensitivity.webp" width="1040" height="561" alt="CVACT R@1 and mAP over variant count and initial mining threshold"><figcaption>Figure 3. Stage I varies the number of synthetic variants. Stage II varies the initial margin threshold on CVACT.</figcaption></figure>
-<p><b>Variant count.</b> With K = 2, the target depends on a single comparison. Increasing K makes the minimum stricter. K = 3 reaches 45.09% R@1, compared with 44.89% for K = 4. Four variants give slightly higher mAP, but three require less offline synthesis.</p>
-<p><b>Initial threshold.</b> A low threshold admits ambiguous matches, while a high one limits coverage. Across the tested range from 0.035 to 0.075 on CVACT, both metrics peak at 0.055. The CVUSA training recipe uses 0.07.</p>
-<h3>Learning dynamics and pair quality</h3>
-<figure class="plot"><img loading="lazy" src="media/dynamics.webp" width="1434" height="744" alt="Early Stage II CVUSA recall and counts of correct and incorrect mined pairs"><figcaption>Figure 4. The left panel tracks retrieval recall. The right panel counts accepted pairs and displays their precision. Both horizontal axes denote epochs.</figcaption></figure>
-<p>At initialization, RSGeo mines 572 pairs at 85.49% precision, compared with 555 pairs at 73.87% for UCVGL. By epoch 2, RSGeo mines 12,906 pairs at 98.5% precision. UCVGL mines 10,156 at 86.5%.</p>
-<p>The dip at epoch 4 coincides with the switch to Optimal Matching Expansion. The authors attribute it to a broader and more uncertain training set. Retrieval begins to recover as the model adapts to that set.</p>
-<h3>Training setup and computational cost</h3>
-<p>Both stages use 1,024-dimensional spatial features. The reported experiments run on two NVIDIA A800 GPUs. Stage I uses SGD for 40 epochs with batches of 8 and an initial learning rate of 0.008. Stage II uses AdamW for 40 mining rounds with batches of 32 and an initial learning rate of 0.0001.</p>
-<p>Table S3 reports 779.54 seconds per Stage I epoch for the baseline and 935.43 seconds with both modules. Table S4 isolates the OME assignment step at 124.0 ms per round on average. This timing excludes descriptor extraction, similarity computation, candidate retrieval and optimization.</p>
-</section>
-<section id="failures"><h2>Failure cases</h2>
-<h3>Near-duplicate satellite references</h3>
-<p>A correct reference can rank second even when the first result looks almost identical. In all seven examples, the two satellite centers are less than 38 meters apart. Compare the roof edges, road markings and crop boundaries to see the small change in viewpoint.</p>
-<div class="tools"><div id="cases" class="tabs" role="group" aria-label="Failure case"></div><span id="distance" aria-live="polite"></span></div>
-<div id="near" class="trio"></div>
-<div class="caption">Figure S3. The first-ranked tile counts as a miss under exact-reference evaluation. The paired tile ranks second.</div>
-<h3>Missing structure in a complex scene</h3>
-<p>In the example below, the paired synthetic image loses much of the road geometry visible in the competing view. The reliability map can downweight inconsistent regions, but it cannot reconstruct a road that the synthesizer omitted.</p>
-<div id="complex" class="diagnostic"></div>
-<div class="caption">Figure S4. Both overhead images are synthetic. Their maps show the weights assigned by SRG.</div>
-<h3>Reliable structure at the wrong location</h3>
-<p>Long highway segments can look alike from above. In this case the retrieved satellite tile and the reference are 201.53 meters apart. Both corresponding synthetic maps emphasize a similar road layout. A reliable feature can still be a poor identifier of a particular place.</p>
-<div id="road" class="diagnostic"></div>
-<div class="caption">Figure S5. Here the two satellite images are real. The SRG maps come from their corresponding synthetic views.</div>
+<h3>Sensitivity on CVACT</h3>
+<figure class="plot"><img loading="lazy" src="media/sensitivity.webp" width="1040" height="561" alt="CVACT recall and mAP across variant counts and initial margin thresholds"><figcaption>Figure 3. Stage I uses three variants for the highest R@1. In Stage II, both R@1 and mAP peak at an initial margin of 0.055.</figcaption></figure>
+<h3>Learning dynamics on CVUSA</h3>
+<figure class="plot"><img loading="lazy" src="media/dynamics.webp" width="1434" height="744" alt="Stage II recall and mined-pair counts on CVUSA"><figcaption>Figure 4. At epoch 2, RSGeo mines 12,906 pairs at 98.5% precision, compared with 10,156 at 86.5% for UCVGL.</figcaption></figure>
 </section>
 <section id="citation"><div class="tools"><h2>BibTeX</h2><button id="copy" aria-live="polite">Copy BibTeX</button></div>
-<p>AAAI 2027 · The citation below identifies the December 2026 arXiv preprint.</p>
+
 <pre><code>@misc{yin2026sketch,
   title         = {Sketch First, Details Later: Reliability-Guided Self-Supervised Cross-View Geo-Localization},
   author        = {Hongrui Yin and Hongyang Zhang and Ziyi Wang and Man On Pun},
