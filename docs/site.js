@@ -80,12 +80,14 @@ loadFigure('references', image=>{
     $('#location').textContent='Location '+two(row+1)+' / 07';
     if (stack.dataset.ready) animate(stack);
     stack.dataset.ready='true';
+    if($('#limits').open)showCase(row);
   }
   const [prev,next]=all('.pager button');
   prev.onclick=()=>render(row-1);next.onclick=()=>render(row+1);
   let touch;
-  stack.addEventListener('touchstart',e=>{touch=e.touches[0]},{passive:true});
-  stack.addEventListener('touchend',e=>{
+  $('.plates').addEventListener('touchcancel',()=>{touch=null},{passive:true});
+  $('.plates').addEventListener('touchstart',e=>{touch=e.touches[0]},{passive:true});
+  $('.plates').addEventListener('touchend',e=>{
     if(!touch)return;
     const dx=e.changedTouches[0].clientX-touch.clientX;
     const dy=e.changedTouches[0].clientY-touch.clientY;
