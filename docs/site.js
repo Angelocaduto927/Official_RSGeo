@@ -85,8 +85,12 @@ tabs('#modules',i=>{
     'Stage II expands the initial set of mutual matches while filtering competing proposals.'
   ][i];
 });
-panels('#maps',[1,2].flatMap(i=>group('map-'+i,{srg:'SRG response '+i,cvai:'CVAI response '+i})));
+panels('#maps',[1,2].flatMap(i=>group('map-'+i,{srg:'SRG',cvai:'CVAI'})));
 
+all('#maps img').forEach((img,i)=>{
+  img.alt=(i%2?'CVAI response on a panorama':'SRG response on a synthetic view')+', example '+(i<2?1:2);
+  enableZoom(img);
+});
 const domains=['CVUSA','CVACT Val','CVACT Test'];
 const rsgeo=$('#mainTable .ours');
 $('.highlights').innerHTML=domains.map((name,i)=>
@@ -168,3 +172,65 @@ $('#copy').onclick=async()=>{
   $('#copy').textContent=ok?'Copied':'Select and copy';
   clearTimeout(timer);timer=setTimeout(()=>$('#copy').textContent='Copy BibTeX',2000);
 };
+
+// Native controls remain available when scripting or MP4 playback is unavailable.
+const film=$('#overviewFilm'),play=$('#playFilm'),seek=$('#timeline'),expand=$('#expandFilm');
+if(film.canPlayType('video/mp4; codecs="avc1.640028"')){
+  const format=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+  function syncFilm(){
+    const duration=film.duration||32;
+    seek.max=duration;
+    seek.value=film.currentTime;
+    $('#clock').textContent=format(film.currentTime)+' / '+format(duration);
+    seek.setAttribute('aria-valuetext',format(film.currentTime)+' of '+format(duration));
+  }
+  function playbackState(){
+    const label=film.ended?'Replay':film.paused?'Play':'Pause';
+    play.querySelector('span').textContent=label;
+    play.setAttribute('aria-label',label);
+    $('#startFilm').hidden=true;
+    play.querySelector('path').setAttribute('d',film.ended?
+      'M12 4a8 8 0 1 1-7.8 10h3.1A5 5 0 1 0 12 7v4L5 5l7-5z':
+      film.paused?'M6 3v18l15-9z':'M5 4h5v16H5zm9 0h5v16h-5z');
+  }
+  function fallback(){
+    film.controls=true;
+    $('#startFilm').hidden=true;
+    $('.player').hidden=true;
+    film.onclick=null;
+  }
+  let automatic=matchMedia('(min-width: 960px) and (prefers-reduced-motion: no-preference)').matches &&
+    !navigator.connection?.saveData && !location.hash;
+  function toggle(){
+    automatic=false;
+    if(film.paused)film.play().catch(e=>{if(e.name!=='AbortError')fallback()});
+    else film.pause();
+  }
+  film.controls=false;
+  $('.player').hidden=false;
+  film.onclick=play.onclick=toggle;
+  $('#startFilm').hidden=false;
+  $('#startFilm').onclick=()=>{play.focus({preventScroll:true});toggle()};
+  film.addEventListener('seeking',()=>$('#startFilm').hidden=true);
+  seek.oninput=()=>{automatic=false;film.currentTime=Number(seek.value)};
+  for(const event of ['timeupdate','loadedmetadata','seeked'])film.addEventListener(event,syncFilm);
+  for(const event of ['play','pause','ended'])film.addEventListener(event,playbackState);
+  film.addEventListener('error',fallback);
+  if(!document.fullscreenEnabled&&!film.webkitEnterFullscreen)expand.style.display='none';
+  expand.onclick=()=>{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(document.fullscreenEnabled)$('.movie').requestFullscreen().catch(fallback);
+    else film.webkitEnterFullscreen();
+  };
+  document.addEventListener('fullscreenchange',()=>expand.setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Full screen'));
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{
+      if(automatic && entry.intersectionRatio>=.55){
+        automatic=false;
+        film.play().catch(()=>{});
+      }else if(!entry.isIntersecting && !film.paused && !document.fullscreenElement)film.pause();
+    },{threshold:[0,.55]}).observe(film);
+  }
+  syncFilm();
+  if(film.error)fallback();
+}

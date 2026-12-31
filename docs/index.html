@@ -10,8 +10,8 @@
 <meta property="og:image" content="https://angelocaduto927.github.io/Official_RSGeo/figures/method.png">
 <link rel="icon" href="mark.svg">
 <link rel="preload" as="font" href="fonts/dm-sans.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
-<script defer src="site.js?v=5"></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script defer src="site.js?v=6"></script>
 </head>
 <body id="top">
 <a href="#overview" class="skip">Skip to overview</a>
@@ -25,12 +25,32 @@
 <div class="hero">
 <div class="venue"><strong>RSGeo</strong><span>AAAI 2027</span></div>
 <h1><span>Sketch First, Details Later:</span> <span>Reliability-Guided</span> <span>Self-Supervised Cross-View</span> <span>Geo-Localization</span></h1>
-<div class="authors"><span>Hongrui Yin<sup>*</sup></span><span>Hongyang Zhang<sup>*</sup></span><span>Ziyi Wang</span><span>Man On Pun<sup>†</sup></span></div>
+<div class="authors"><span><a href="https://hongruiyin.github.io/">Hongrui Yin</a><sup>*</sup></span><span><a href="https://hrt00.github.io/hyzhang.github.io/">Hongyang Zhang</a><sup>*</sup></span><span><a href="https://scholar.google.com/citations?user=vKSQ2u4AAAAJ&amp;hl=en&amp;oi=sra">Ziyi Wang</a></span><span><a href="https://mypage.cuhk.edu.cn/academics/simonpun/pi/">Man On Pun</a><sup>†</sup></span></div>
 <p>School of Science and Engineering,<wbr> The Chinese University of Hong Kong (Shenzhen)</p>
 <small>* Equal contribution &nbsp;&nbsp; † Corresponding author</small>
 <div class="actions"><a href="https://arxiv.org/pdf/2612.15437"><svg viewBox="0 0 24 24"><path d="M4 2h10l6 6v14H4ZM14 2v7h6M8 13h8m-8 4h6"/></svg>Paper PDF</a><a href="https://arxiv.org/abs/2612.15437">arXiv ↗</a><a href="#citation"><svg viewBox="0 0 24 24"><path d="M9 4H5v7h5v5l-4 4M20 4h-5v7h5v5l-4 4"/></svg>BibTeX</a><a href="https://github.com/Angelocaduto927/Official_RSGeo"><svg viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Code <small>Coming soon</small></a></div>
 </div>
 <section id="overview">
+<figure class="movie">
+<div class="screen"><video id="overviewFilm" controls muted playsinline preload="metadata" width="1920" height="1080" poster="media/overview-poster.webp" aria-label="RSGeo motivation and spatial reliability, silent, 32 seconds" aria-describedby="filmText">
+<source src="media/overview.mp4" type="video/mp4">
+<a href="media/overview.mp4">Watch the MP4</a>
+</video>
+<button hidden id="startFilm" aria-label="Play 32-second video" aria-controls="overviewFilm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg></button>
+</div>
+<div class="player" hidden>
+<button id="playFilm" aria-label="Play" aria-controls="overviewFilm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg><span>Play</span></button>
+<output id="clock" aria-live="off">0:00 / 0:32</output>
+<input id="timeline" aria-label="Video position" type="range" min="0" max="32" value="0" step="0.25">
+<button id="expandFilm" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m16 0v5h-5"/></svg></button>
+</div>
+<figcaption><span id="filmText">Figures 1a and 5. The roof comparison and the reliability maps show different locations.</span> <a href="media/overview.mp4">Open MP4 ↗</a></figcaption>
+</figure>
+<div class="split abstract">
+<h2>Abstract</h2>
+<div><p>RSGeo matches street panoramas to satellite images without labeled training pairs. It first learns from stable structures in synthetic views, then mines real pairs to distinguish places with similar layouts.</p>
+<div class="highlights" role="group" aria-label="RSGeo Recall at 1"></div></div>
+</div>
 <figure class="opening" aria-label="One location in three orientations. Static results from Figure 1a. Blue marks the stable road and yellow marks unreliable details.">
 <div class="tools">
 <div class="tabs" id="shifts" role="group" aria-label="Panorama orientation"><button>Original</button><button>Shift 1</button><button>Shift 2</button><button>Compare all</button></div>
@@ -40,11 +60,6 @@
 <div class="key"><span>Reliable structure</span><span>Unreliable details</span></div>
 <figcaption><span id="outcome" aria-live="polite"></span> <a href="figures/motivation.png">Published examples ↗</a></figcaption>
 </figure>
-<div class="split abstract">
-<h2>Abstract</h2>
-<div><p>RSGeo matches street panoramas to satellite images without labeled training pairs. A synthetic overhead view can preserve a road junction but distort the surrounding rooftops. RSGeo learns the stable layout first, then uses real satellite images to distinguish places with similar layouts.</p>
-<div class="highlights" role="group" aria-label="RSGeo Recall at 1"></div></div>
-</div>
 </section>
 <section id="method">
 <div class="sectionhead"><h2>Method</h2>
@@ -74,9 +89,9 @@
 </ol>
 </div></div>
 </section>
-<section id="visuals" class="split"><div><h2>Spatial reliability</h2>
-<p>SRG traces road geometry in the synthetic view. CVAI emphasizes landmarks in the panorama, including the rows of trees.</p></div>
-<figure><div class="maphead"><span>SRG · Synthetic view</span><span>CVAI · Panorama</span></div>
+<section id="visuals"><div><h2>Spatial reliability</h2>
+<p>SRG emphasizes roads in synthetic views. CVAI highlights distinctive landmarks and downweights distant regions in panoramas.</p></div>
+<figure>
 <div id="maps"></div>
 <figcaption>Figure 5. Warmer colors indicate higher patch weights.</figcaption></figure>
 </section>
@@ -84,18 +99,18 @@
 <p>Recall@K measures the share of queries with the correct satellite tile in the top K. R@1% uses the top one percent of the gallery.</p>
 <div class="tools"><div id="metrics" class="tabs" role="group" aria-label="Recall metric"><button>R@1</button><button>R@5</button><button>R@10</button><button>R@1%</button></div><span>0% ground-truth training pairs</span></div>
 <div id="bars" aria-live="polite"></div>
-<p>RSGeo improves R@1 over UCVGL (base) by 1.60 points on CVUSA, 3.77 on CVACT Val and 2.33 on CVACT Test. UCVGL leads at wider cutoffs on CVUSA.</p>
+<p>RSGeo gains 1.60, 3.77 and 2.33 R@1 points over UCVGL (base) on CVUSA, CVACT Val and CVACT Test, respectively. UCVGL leads at wider cutoffs on CVUSA.</p>
 <div class="sectionhead"><h3><span>Table 1</span>In-domain retrieval</h3></div>
 <div id="domains" class="tabs" role="group" aria-label="Table split"><button>CVUSA</button><button>CVACT Val</button><button>CVACT Test</button></div>
 <div id="mainTable"><div class="scroll" tabindex="0" role="region" aria-label="All in-domain results"><table><thead><tr><th colspan="2" scope="colgroup"></th><th colspan="4" scope="colgroup">CVUSA</th><th colspan="4" scope="colgroup">CVACT Val</th><th colspan="4" scope="colgroup">CVACT Test</th></tr><tr><th scope="col">Method</th><th scope="col">GT</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@10</th><th scope="col">R@1%</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@10</th><th scope="col">R@1%</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@10</th><th scope="col">R@1%</th></tr></thead><tbody><tr class=""><th scope="row">SAFA</th><td>100%</td><td>89.84</td><td>96.93</td><td>98.14</td><td>99.64</td><td>81.03</td><td>92.80</td><td>94.84</td><td>98.17</td><td>–</td><td>–</td><td>–</td><td>–</td></tr><tr class=""><th scope="row">TransGeo</th><td>100%</td><td>94.08</td><td>98.36</td><td>99.04</td><td>99.77</td><td>84.95</td><td>94.14</td><td>95.78</td><td>98.37</td><td>–</td><td>–</td><td>–</td><td>–</td></tr><tr class=""><th scope="row">Sample4Geo</th><td>100%</td><td>98.68</td><td>99.68</td><td>99.78</td><td>99.87</td><td>90.35</td><td>96.61</td><td>97.53</td><td>98.78</td><td>71.51</td><td>92.42</td><td>94.45</td><td>98.70</td></tr><tr class=""><th scope="row">CV-Cities</th><td>100%</td><td>99.19</td><td>99.80</td><td>–</td><td>–</td><td>92.59</td><td>97.16</td><td>–</td><td>–</td><td>73.70</td><td>94.28</td><td>–</td><td>–</td></tr><tr class=""><th scope="row">SinGeo</th><td>100%</td><td>97.3</td><td>–</td><td>–</td><td>99.9</td><td>87.1</td><td>–</td><td>–</td><td>96.9</td><td>69.6</td><td>–</td><td>–</td><td>97.1</td></tr><tr class=""><th scope="row">Geo²</th><td>100%</td><td>98.83</td><td>99.72</td><td>99.79</td><td>99.91</td><td>94.36</td><td>97.41</td><td>97.97</td><td>99.05</td><td>75.08</td><td>94.89</td><td>95.77</td><td>99.01</td></tr><tr class=""><th scope="row">UCVGL (small)</th><td>0%</td><td>87.90</td><td>95.86</td><td>97.51</td><td><b>99.63</b></td><td>82.96</td><td>92.96</td><td>94.43</td><td>97.37</td><td>58.85</td><td>84.27</td><td>88.16</td><td>97.45</td></tr><tr class=""><th scope="row">UCVGL (base)</th><td>0%</td><td>92.56</td><td><b>97.67</b></td><td><b>98.55</b></td><td>99.61</td><td>84.58</td><td>93.95</td><td>95.29</td><td>97.59</td><td>60.53</td><td>86.35</td><td>89.77</td><td>97.52</td></tr><tr class="ours"><th scope="row">RSGeo</th><td>0%</td><td><b>94.16</b></td><td>97.37</td><td>97.90</td><td>99.08</td><td><b>88.35</b></td><td><b>96.37</b></td><td><b>97.40</b></td><td><b>98.77</b></td><td><b>62.86</b></td><td><b>90.52</b></td><td><b>93.46</b></td><td><b>98.70</b></td></tr></tbody></table></div></div>
 <p class="note">GT is the share of labeled training pairs. Bold marks the best recall (%) among 0% GT methods. A dash means the result was not reported.</p>
-<div class="split data">
+<div class="data">
 <div><h3><span>Table 2</span>Cross-dataset retrieval</h3>
 <p>Arrows run from training to evaluation. Without target fine-tuning, RSGeo reaches 57.80% R@1 on CVUSA and 69.44% on CVACT.</p></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Cross-dataset results"><table><thead><tr><th colspan="2" scope="colgroup"></th><th colspan="2" scope="colgroup">CVACT → CVUSA</th><th colspan="2" scope="colgroup">CVUSA → CVACT</th></tr><tr><th scope="col">Method</th><th scope="col">GT</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@1</th><th scope="col">R@5</th></tr></thead><tbody><tr class=""><th scope="row">SAFA</th><td>100%</td><td>21.45</td><td>36.55</td><td>30.40</td><td>52.93</td></tr><tr class=""><th scope="row">TransGeo</th><td>100%</td><td>17.45</td><td>32.49</td><td>37.81</td><td>61.57</td></tr><tr class=""><th scope="row">Sample4Geo</th><td>100%</td><td>21.05</td><td>36.24</td><td>29.00</td><td>51.59</td></tr><tr class=""><th scope="row">Geo²</th><td>100%</td><td>55.14</td><td>73.58</td><td>63.17</td><td>82.53</td></tr><tr class=""><th scope="row">UCVGL</th><td>0%</td><td>14.52</td><td>28.97</td><td>38.94</td><td>57.72</td></tr><tr class="ours"><th scope="row">RSGeo</th><td>0%</td><td><b>57.80</b></td><td><b>75.34</b></td><td><b>69.44</b></td><td><b>87.38</b></td></tr></tbody></table></div>
 </div></section>
 <section id="analysis"><h2>Ablation and sensitivity</h2>
-<div class="split data"><div><h3><span>Table 3</span>Stage I ablation</h3>
+<div class="data"><div><h3><span>Table 3</span>Stage I ablation</h3>
 <p>On CVACT Val, SRG raises R@1 from 43.17% to 43.88%. Adding CVAI brings it to 45.09% before training on real pairs.</p></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Stage I ablation"><table><thead><tr><th colspan="1" scope="colgroup"></th><th colspan="2" scope="colgroup">CVACT Val</th><th colspan="2" scope="colgroup">CVUSA</th></tr><tr><th scope="col">Modules</th><th scope="col">R@1</th><th scope="col">R@5</th><th scope="col">R@1</th><th scope="col">R@5</th></tr></thead><tbody><tr class=""><th scope="row">Baseline</th><td>43.17</td><td>64.21</td><td>22.05</td><td>38.72</td></tr><tr class=""><th scope="row">+ SRG</th><td>43.88</td><td>64.95</td><td>22.22</td><td>38.43</td></tr><tr class="ours"><th scope="row">+ SRG + CVAI</th><td>45.09</td><td>65.51</td><td>22.39</td><td>38.59</td></tr></tbody></table></div>
 </div><div class="plots"><div><h3>Sensitivity on CVACT</h3>
